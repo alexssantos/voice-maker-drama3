@@ -1,0 +1,186 @@
+# drama3-voz
+
+Módulo de **produção de áudio com o Fish Audio Drama 3**: roda o modelo localmente (GPU NVIDIA, Windows) pelo motor
+[audio.cpp](https://github.com/0xShug0/audio.cpp), clonando uma voz de referência, e atende vários pedidos com o **modelo carregado uma vez só**.
+Saiu do repositório do Estúdio (`claude-motion-videos`) para poder ser usado, versionado e testado sozinho; o Estúdio é o primeiro consumidor.
+
+> Repositório **privado**. Aqui ficam só os scripts, a documentação e os testes. **Não há pesos do modelo (23 GB) nem binários do motor**:
+> `instalar.ps1` baixa os dois para fora do repositório (`AI_TOOLS`).
+
+## O que tem aqui
+
+| Arquivo | Para quê |
+|---|---|
+| `drama3-tts.ps1` | CLI de **um** áudio: confere memória, sobe o `audiocpp_cli`, gera, aplica a velocidade e solta tudo. Cada chamada carrega o modelo (~1 min). |
+| `drama3-fila.ps1` | **Anfitrião da fila**: carrega o modelo uma vez (`audiocpp_server`), gera todos os bilhetes da fila e só então descarrega e solta a GPU. |
+| `pedir.ps1` | Cliente de linha de comando da fila: grava um bilhete, sobe o anfitrião se preciso e espera o `.wav`. |
+| `instalar.ps1` | Baixa e confere o motor e o modelo; `-Verificar` só confere (motor, modelo, GPU, RAM, ffmpeg, paginação). |
+| `testes/testar.ps1` | Testes sem GPU: sintaxe, protocolo do bilhete e conferência da instalação. |
+| `docs/protocolo-fila.md` | Formato dos arquivos da fila (para quem escreve um cliente em outra linguagem). |
+| `docs/calibracao.md` | O que se mediu sobre referência, temperatura, seed e tags (critério de "mesma voz"). |
+| `referencias/` | Onde ficam as vozes de referência (`.wav` + `.txt`; os `.wav` não entram no git). |
+| `THIRD_PARTY.md` | Licenças do motor, do modelo e da voz. |
+
+## Requisitos
+
+| | Mínimo que o script exige | Onde foi medido |
+|---|---|---|
+| GPU | NVIDIA com **~5,6 GB de VRAM livres** (pico de 6,9 GB na config rápida); recomendado 8 GB sem outros apps na GPU | RTX 5050 Laptop, 8 GB |
+| RAM | **19 GB livres** (banco de experts pinado, ~17 GB); recomendado **22 GB ou mais livres**. Modo `-Economia`: 8 GB livres | 39,5 GB no total |
+| Memória virtual | o motor chega a **~40 GB** no pico (RAM + arquivo de paginação): deixe o pagefile com máximo de 32 GB ou mais | `pagefile.sys` até 32 GB |
+| Disco | 23 GB do modelo + ~0,3 GB do motor (mais ~0,85 GB de zips na instalação) | |
+| Software | Windows 10/11 x64, driver NVIDIA com CUDA 13, PowerShell 5.1+ e `ffmpeg` no PATH | |
+
+Falta de memória não vira erro no meio da geração: o script espera até `-EsperaMin` (10 min; a fila 20 min), mostra **quais programas abertos mais ocupam
+memória** e, se não chegar, sai com código 3 e a causa. Se a geração cair por memória, tenta de novo uma vez (codec na CPU quando faltou VRAM).
+
+## Instalação
+
+```powershell
+git clone https://github.com/alexssantos/drama3-voz.git
+cd drama3-voz
+.\instalar.ps1 -Verificar     # o que já existe e o que falta
+.\instalar.ps1                # baixa motor (0.9.6, ~850 MB de download) e modelo (23 GB), conferindo SHA-256
+```
+
+Por padrão tudo vai para `D:\workspace\ai-tools` (ou para `$env:AI_TOOLS`, ou `-AiTools <pasta>`):
+
+```
+<AI_TOOLS>\motores\audiocpp-0.9.6\audiocpp_cli.exe, audiocpp_server.exe e as DLLs
+<AI_TOOLS>\modelos\drama3\drama-3-backbone-8bit-experts-Q4_K_S.gguf
+```
+
+O motor vem dos [releases do audio.cpp](https://github.com/0xShug0/audio.cpp/releases) (build `windows-x64-cuda13.3`, mais o zip `cudart`). O modelo é o
+GGUF Q4_K_S de [`Jmica/Drama-3-GGUF`](https://huggingface.co/Jmica/Drama-3-GGUF) (conversão do `fishaudio/drama-3`). O download do modelo implica aceitar a
+**Fish Audio Community License** (ver [Licenças](#licenças-e-consentimento)).
+
+## Referência de voz
+
+Uma voz = dois arquivos em `referencias/` com o mesmo nome: `<nome>.wav` (10 a 60 s, limpo) e `<nome>.txt` (a transcrição exata). Escolha com `-Ref <nome>`.
+Veja `referencias/README.md`. Quanto maior e mais limpa a referência, mais a tomada parece com a pessoa (10–12 s: cosseno de locutor 0,960–0,966; 29 s: 0,973; 60 s: 0,976),
+mas a de 60 s só roda no modo `-Economia` e leva ~150–185 s por tomada. O sotaque também vem da referência: para outro idioma, grave a referência nele.
+
+## Uso
+
+### Um áudio (sem fila)
+
+```powershell
+.\drama3-tts.ps1 -Texto roteiro.txt -Saida narracao.wav -Ref minha-voz
+.\drama3-tts.ps1 -Texto roteiro.txt -Saida narracao.wav -Ref minha-voz -Seed 11 -Temperatura 0.7 -TopP 1 -Idioma en
+```
+
+`-Texto` é um arquivo UTF-8; **uma linha = uma tomada** (modo `endline`). A saída bruta fica ao lado como `<saida>-bruta.wav` e `<saida>` é a bruta
+com a velocidade aplicada. Códigos de saída: `0` ok, `3` sem memória livre antes de começar, `1` falha na geração.
+
+| Parâmetro | Padrão | O que faz |
+|---|---|---|
+| `-Ref` | `ref` | nome da referência de voz |
+| `-Seed` | `7` | semente; muda leitura e ritmo (~10%) |
+| `-Velocidade` | `1.10` | aplicada depois, com `ffmpeg atempo` (mantém o tom) |
+| `-Temperatura`, `-TopP`, `-TopK` | motor (1,0 / 0,9 / 4097) | amostragem; 0,6–0,8 e top_p 1,0 deram os melhores resultados (ver `docs/calibracao.md`) |
+| `-ModoTrecho`, `-TamanhoTrecho`, `-MaxTokens` | `endline`, 400, 1536 | divisão do texto e limite de quadros por trecho (~21,5 quadros/s) |
+| `-Contexto` | `8192` | janela do modelo |
+| `-SemMarcacoes` | desligado | tira `[direções]` e `<emphasis>` antes de narrar |
+| `-Idioma` | `pt` | só decide se o dicionário de pronúncia vale (só em `pt`); o modelo detecta o idioma sozinho |
+| `-Economia` | desligado | banco de experts lido do arquivo mapeado (commit ~12 GB em vez de ~29 GB), ~2× mais lento; necessário para referências de 60 s |
+| `-CpuExperts`, `-CacheExperts`, `-Codec`, `-Modo`, `-LoteCodec`, `-CudaGraphs`, `-PrefillCacheMb` | config rápida | ajustes do motor (ver abaixo) |
+| `-RamMinGb`, `-VramMinMb`, `-EsperaMin`, `-Tentativas`, `-SemPreflight` | 19 GB, 5600 MiB, 10, 2 | regras de memória |
+| `-Motor` | `audiocpp-0.9.6` | caminho do `audiocpp_cli.exe` (para trocar de versão) |
+
+### Fila com o modelo sempre carregado
+
+```powershell
+.\pedir.ps1 -Texto a.txt -Saida a.wav -Ref minha-voz      # sobe o anfitrião se não houver um e espera o áudio
+.\pedir.ps1 -Texto b.txt -Saida b.wav -Ref minha-voz      # em outro terminal, ao mesmo tempo: entra na mesma sessão
+```
+
+O anfitrião (`drama3-fila.ps1`) é um processo único (trava `host.lock`):
+
+1. espera a RAM livre, pega a **trava da GPU** (`.gpu.lock`, compartilhada com outros trabalhos de GPU) e sobe o `audiocpp_server` com a mesma config rápida do `drama3-tts.ps1`;
+2. gera os bilhetes **em ordem de chegada**, um por requisição ao servidor (mesma seed e mesmos parâmetros do CLI: o arquivo sai **idêntico**, hash igual);
+   bilhete que chega com o modelo já carregado entra na mesma sessão; o motor só recarrega se o próximo pedir outra config de motor (`-CpuExperts`, `-Contexto`);
+3. com a fila vazia por `-GracaSeg` (10 s), para o servidor, solta a GPU e a janela de RAM e sai.
+
+`pedir.ps1` devolve `0` pronto, `1` erro, `2` cancelado, `4` anfitrião não subiu, `5` passou de `-EsperaMaxMin`. Ctrl+C cancela o bilhete. Pedido com falta de memória,
+referência ausente ou cancelamento no meio da geração termina **com a causa** e deixa a fila andar. O formato dos arquivos (bilhete, estado, eventos, batida do
+anfitrião) está em [`docs/protocolo-fila.md`](docs/protocolo-fila.md): qualquer programa que grave um bilhete é cliente, é assim que o Estúdio usa.
+
+## Performance (medida)
+
+Hardware: notebook com RTX 5050 Laptop (8 GB de VRAM), 39,5 GB de RAM, Core Ultra 7 155H.
+
+**Config rápida** (padrão do script; estudo de 27/nov/2026, 29 experimentos): audio.cpp 0.9.6, Q4 do GGUF, MoE *staged* (todos os experts calculados na GPU, **12 slots por
+camada na VRAM**; o banco inteiro fica **pinado na RAM** e só os experts que faltam sobem pela PCIe), **codec DAC na CPU em streaming** (lotes de 16 quadros, em paralelo com a GPU),
+CUDA graphs ligados, **contexto 8192**, **velocidade 1,10× por `ffmpeg atempo`**. Pico de VRAM 6,9 GB.
+
+| Medida | Resultado |
+|---|---|
+| Episódio de 77 linhas | 25,5 → **10,4 min** de geração (config antiga → rápida) |
+| Bench de 3 linhas (31 s de áudio) | 147–250 s → **54 s** |
+| Carga do modelo | **51–56 s** (medida nos eventos de 2/dez/2026) |
+| Fila, 3 pedidos curtos de uma vez | **1 carga (56 s)**; o 1º levou **1 min 17 s**, os outros **14 s e 12 s** (sem a fila: ~1 min 20 s cada) |
+| Pedido curto com o modelo já carregado | **~10–14 s** |
+| Referência de 60 s, ~10 s de áudio | ~57 s de geração depois da carga (1 min 48 s no total); modo `-Economia` |
+| Pico de memória virtual | **~40 GB** (RAM + pagefile) |
+| Ritmo da fala | 2,5 a 3,1 palavras/s a 1,10× (a seed muda ~10%): serve para estimar a duração |
+
+A geração é a mesma pelo CLI e pelo servidor (hash idêntico). Para voltar à config antiga (audio.cpp 0.9.4): `-Motor <...>\audiocpp\audiocpp_cli.exe -CpuExperts 36 -Codec same -Modo offline -CudaGraphs $false`
+(a tomada muda: mesma voz e seed, outra leitura).
+
+## Texto: tags de direção e pausas
+
+O Drama 3 lê **tags de direção entre colchetes no começo da linha** e as marcações `<emphasis>` e `<whisper>`/`<fast>`:
+
+```
+[matter of fact] Um: a abertura muda depois do primeiro episódio.
+[curious] Quantos desses você <emphasis>nunca</emphasis> tinha visto?
+[whispering, secretive] <whisper>Ninguém nesta sala sabe o que estava escrito.</whisper>
+[apprehensive, hesitant] As luzes estavam acesas… [short pause] mas a casa estava em silêncio.
+```
+
+Direções usadas até aqui: `[calm]`, `[warm]`, `[soft]`, `[matter of fact]`, `[curious]`, `[playful]`, `[apprehensive]`, `[nervous]`, `[scared]`, `[urgent]`, `[intense, fast]`, `[excited]`,
+`[whispering]`, `[breath]`. Regras que valeram na produção: `<emphasis>` sempre pareada, sem aspas, **uma tomada por linha**, nada de `…`/`—`/ponto e vírgula/abreviação com ponto
+(a voz erra ou lê a pausa errada), números por extenso nas linhas de item. `-SemMarcacoes` tira tudo isso.
+
+**`[long pause]` o modelo ignora** (maior silêncio medido: 0,37 s). Quem precisa de pausa de verdade completa o silêncio depois (o Estúdio mede com o Whisper onde cada linha marcada
+começa e insere silêncio até 1 s, `pipeline/voz/pausas.py` no repositório dele). Tags ligadas deixam Ritmo e Altura um pouco piores nas medidas, mas não mudam a leitura (WER).
+
+**Pronúncia:** `DRAMA3_PRONUNCIAS` aponta para um JSON `{"Termo": "grafia fonética"}` (só com `-Idioma pt`); a voz lê a grafia fonética e o roteiro fica intacto
+(veja `pronuncias.exemplo.json`: "Aang" → "Êing").
+
+## Integração (variáveis de ambiente)
+
+Os scripts não conhecem o projeto que os chama; ele se anuncia por variáveis (sem elas valem as pastas deste repositório):
+
+| Variável | Para quê | Padrão |
+|---|---|---|
+| `AI_TOOLS` | raiz de `motores\` e `modelos\` | `D:\workspace\ai-tools` |
+| `DRAMA3_REFERENCIAS` | pasta das vozes de referência | `referencias\` |
+| `DRAMA3_PRONUNCIAS` | dicionário de pronúncia | `pronuncias.json` (se existir) |
+| `DRAMA3_ESTADO` | onde ficam `.ram.reserva`, `.gpu.lock` e `.gpu.dono` (compartilhados com outros trabalhos pesados do chamador) | `.estado\` (na fila: a pasta-mãe da fila) |
+| `DRAMA3_FILA` | pasta da fila (ou `-Fila`) | `.estado\voz-fila` |
+
+**Estúdio (`claude-motion-videos`)**: este repositório entra como submódulo em `pipeline/voz/drama3` (caminho configurável em `estudio.json`, chave `drama3Modulo`); o servidor
+do Estúdio define as variáveis acima apontando para as referências, as pronúncias e a pasta `apps/estudio` dele, e vigia a fila de 3 em 3 s para subir o anfitrião. O cliente C# do
+protocolo (`FilaVoz.cs`) fica no Estúdio.
+
+## Licenças e consentimento
+
+Resumo (detalhes em [`THIRD_PARTY.md`](THIRD_PARTY.md)):
+
+- **audio.cpp**: Apache 2.0 (ShugoAI LLC). Permite redistribuir, mas este repositório não inclui o binário: o `instalar.ps1` baixa o release oficial e confere o SHA-256.
+  Quem redistribuir o binário precisa manter o `LICENSE` e o aviso de copyright; as DLLs do CUDA têm a licença da NVIDIA.
+- **Modelo Drama 3 (Fish Audio)**: **Fish Audio Community License 1.0**. Uso de pesquisa e não comercial livre; **uso comercial só com receita anual abaixo de US$ 500 mil**
+  (acima disso, licença própria com a Fish: business@fish.audio); **serviço hospedado** (API/site onde terceiros mandam texto/voz) exige licença à parte. Entregar só o áudio gerado
+  (narração, dublagem, estúdio, freelancer) não é serviço hospedado. Os pesos não são redistribuídos aqui; o `NOTICE` do modelo ("Built with Fish Audio") acompanha a cópia local.
+- **Voz clonada**: clone e publique só a voz de quem **consentiu**. A voz do Witalo, por exemplo, **exige consentimento dele para publicar** qualquer áudio; a do Alex é a dele.
+  Por isso os `.wav` de referência estão no `.gitignore`.
+
+## Testes
+
+```powershell
+.\testes\testar.ps1
+```
+
+Não usam GPU: conferem a sintaxe e o BOM dos scripts (o Windows PowerShell 5.1 lê `.ps1` sem BOM como ANSI), o formato do bilhete que `pedir.ps1` grava e a instalação. A geração de
+verdade foi verificada no notebook acima (hash igual entre CLI e servidor, 3 pedidos em 1 carga).

@@ -1,0 +1,11 @@
+# estado de execução (fila, travas, logs) e áudios gerados
+.estado/
+*.wav
+*.mp3
+# vozes de referência ficam fora do git (consentimento de quem fala); só o .txt de cada uma poderia entrar
+referencias/*.wav
+referencias/*.mp3
+# motor e modelo ficam em AI_TOOLS, nunca aqui
+*.gguf
+*.zip
+_downloads/
