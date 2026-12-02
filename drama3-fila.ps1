@@ -17,7 +17,7 @@
 param(
   # Pasta da fila (padrão: DRAMA3_FILA ou .estado\voz-fila neste módulo; o Estúdio passa apps\estudio\.voz-fila).
   [string]$Fila = "",
-  # Caminho do audiocpp_server.exe (vazio = $AI\motores\audiocpp-0.9.6).
+  # Caminho do audiocpp_server.exe (vazio = motor\audiocpp-0.9.6 dentro deste módulo; DRAMA3_MOTOR aponta para outra pasta de motor).
   [string]$Motor = "",
   [int]$Porta = 0,
   [int]$Threads = 8,
@@ -44,7 +44,8 @@ $AI = if ($env:AI_TOOLS) { $env:AI_TOOLS } else { "D:\workspace\ai-tools" }
 if (-not $Fila) { $Fila = if ($env:DRAMA3_FILA) { $env:DRAMA3_FILA } else { Join-Path $PSScriptRoot ".estado\voz-fila" } }
 # Pasta das marcas compartilhadas (.ram.reserva, .gpu.lock, .gpu.dono): DRAMA3_ESTADO ou a pasta-mãe da fila (no Estúdio, apps\estudio).
 $estudioDir = if ($env:DRAMA3_ESTADO) { $env:DRAMA3_ESTADO } else { Split-Path -Parent $Fila }
-$srvExe = if ($Motor) { $Motor } else { Join-Path $AI "motores\audiocpp-0.9.6\audiocpp_server.exe" }
+$motorDir = if ($env:DRAMA3_MOTOR) { $env:DRAMA3_MOTOR } else { Join-Path $PSScriptRoot "motor\audiocpp-0.9.6" }
+$srvExe = if ($Motor) { $Motor } else { Join-Path $motorDir "audiocpp_server.exe" }
 $modelo = Join-Path $AI "modelos\drama3\drama-3-backbone-8bit-experts-Q4_K_S.gguf"
 # DRAMA3_REFERENCIAS / DRAMA3_PRONUNCIAS: pastas do chamador (ver drama3-tts.ps1). Sem elas, valem as deste módulo.
 $refDir = if ($env:DRAMA3_REFERENCIAS) { $env:DRAMA3_REFERENCIAS } else { Join-Path $PSScriptRoot "referencias" }

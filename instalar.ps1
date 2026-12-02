@@ -1,5 +1,6 @@
 ﻿# Instala (ou confere) o que o Drama 3 precisa fora deste repositório: o motor audio.cpp e o modelo GGUF.
 # Nada disso é versionado no git (motor: zips anexados ao release motor-v<versão> deste repositório ou do audio.cpp; modelo: 23 GB sob a Fish Audio Community License).
+# O motor fica DENTRO deste repositório, na pasta motor\ (ignorada pelo git); o modelo, fora, em AI_TOOLS.
 #
 #   .\instalar.ps1 -Verificar            confere motor, modelo, GPU e RAM; não baixa nada
 #   .\instalar.ps1                       baixa o que faltar (retoma download interrompido) e confere o SHA-256
@@ -8,7 +9,7 @@
 #   .\instalar.ps1 -SemModelo            só o motor;  -SemMotor: só o modelo;  -ConferirSha: SHA-256 do modelo também no -Verificar (~1 min)
 #
 # Layout (o mesmo que drama3-tts.ps1 e drama3-fila.ps1 esperam):
-#   <AI_TOOLS>\motores\audiocpp-<versão>\audiocpp_cli.exe, audiocpp_server.exe, DLLs
+#   <este repositório>\motor\audiocpp-<versão>\audiocpp_cli.exe, audiocpp_server.exe, DLLs   (DRAMA3_MOTOR muda a pasta)
 #   <AI_TOOLS>\modelos\drama3\drama-3-backbone-8bit-experts-Q4_K_S.gguf
 param(
   [string]$AiTools = "",
@@ -41,7 +42,7 @@ $modeloTam = 24603394560
 $modeloSha = "4ffc1028e0133497a551c5661a6b709639c4ac0da38b8d421ee51f52ab4b0574"
 $modeloUrl = "https://huggingface.co/Jmica/Drama-3-GGUF/resolve/main/$modeloNome"
 
-$motorDir = Join-Path $AI "motores\audiocpp-$Versao"
+$motorDir = if ($env:DRAMA3_MOTOR) { $env:DRAMA3_MOTOR } else { Join-Path $PSScriptRoot "motor\audiocpp-$Versao" }
 $modeloDir = Join-Path $AI "modelos\drama3"
 $modeloArq = Join-Path $modeloDir $modeloNome
 $problemas = New-Object System.Collections.Generic.List[string]
@@ -65,7 +66,7 @@ if (-not $SemMotor) {
   if ($faltam.Count -eq 0) { Ok "audiocpp_cli.exe, audiocpp_server.exe e as DLLs do CUDA estão lá" }
   elseif ($Verificar) { Falta "motor incompleto (faltam: $($faltam -join ', ')). Rode .\instalar.ps1 sem -Verificar." }
   else {
-    $tmp = Join-Path $AI "_downloads"
+    $tmp = Join-Path $PSScriptRoot "motor\_downloads"
     $base = "https://github.com/0xShug0/audio.cpp/releases/download/v$Versao"
     foreach ($z in @("audio-v$Versao-bin-windows-x64-cuda13.3.zip", "audio-v$Versao-cudart-windows-x64-cuda13.3.zip")) {
       $zip = Join-Path $tmp $z

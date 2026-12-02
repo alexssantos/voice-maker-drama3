@@ -1,9 +1,8 @@
 ﻿# Narração com Fish Audio Drama 3 (audio.cpp, GGUF Q4) clonando a voz de referência.
 # Uso: .\drama3-tts.ps1 -Texto <txt> -Saida <wav> [-Ref ref|ref-full] [-Seed 7] [-Velocidade 1.10] [-Economia]
 # Config rápida, ligada no Estúdio pelo Alex em 27/nov/2026 (estudo: D:\workspace\drama3-otimizacao\RELATORIO.md):
-#  - audio.cpp 0.9.6 ($AI\motores\audiocpp-0.9.6) no lugar da 0.9.4: cache da referência de voz e motor MoE novo.
-#    A 0.9.4 continua em $AI\motores\audiocpp. Para voltar à config antiga numa execução:
-#    -Motor $AI\motores\audiocpp\audiocpp_cli.exe -CpuExperts 36 -Codec same -Modo offline -CudaGraphs $false
+#  - audio.cpp 0.9.6 (<este módulo>\motor\audiocpp-0.9.6, instalado por instalar.ps1) no lugar da 0.9.4: cache da referência de voz e motor MoE novo.
+#    A 0.9.4 foi removida (2/dez/2026). Os parâmetros da config antiga seguem como opções: -CpuExperts 36 -Codec same -Modo offline -CudaGraphs $false
 #  - todos os experts calculados na GPU (MoE "staged"): cache de -CacheExperts slots por camada na VRAM; o banco inteiro fica
 #    pinado na RAM e só os experts que faltam sobem pela PCIe. O prefill passa a ser em lote (antes era linha a linha).
 #  - codec DAC na CPU em modo streaming (lotes de 16 quadros), em paralelo com a geração na GPU.
@@ -36,7 +35,7 @@ param(
   [int]$CpuExperts = 0,
   [int]$Contexto = 8192,
   [string]$Codec = "cpu",
-  # Caminho do audiocpp_cli.exe (vazio = $AI\motores\audiocpp-0.9.6).
+  # Caminho do audiocpp_cli.exe (vazio = motor\audiocpp-0.9.6 dentro deste módulo; DRAMA3_MOTOR aponta para outra pasta de motor).
   [string]$Motor = "",
   # Slots de expert por camada na VRAM (12 = ~0,8 GiB). 16 e 24 deram o mesmo tempo com mais VRAM.
   [int]$CacheExperts = 12,
@@ -81,7 +80,8 @@ $ErrorActionPreference = "Stop"
 # Este arquivo tem BOM (UTF-8) e a saída vai em UTF-8 também.
 try { [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false); $OutputEncoding = [Console]::OutputEncoding } catch { }
 $AI = if ($env:AI_TOOLS) { $env:AI_TOOLS } else { "D:\workspace\ai-tools" }
-$cli = if ($Motor) { $Motor } else { Join-Path $AI "motores\audiocpp-0.9.6\audiocpp_cli.exe" }
+$motorDir = if ($env:DRAMA3_MOTOR) { $env:DRAMA3_MOTOR } else { Join-Path $PSScriptRoot "motor\audiocpp-0.9.6" }
+$cli = if ($Motor) { $Motor } else { Join-Path $motorDir "audiocpp_cli.exe" }
 # Padrões que dependem do modo: pinado segura ~17 GB de RAM física; economia lê do arquivo mapeado.
 if ($RamMinGb -lt 0) { $RamMinGb = if ($Economia) { 8 } else { 19 } }
 if ($CommitGb -lt 0) { $CommitGb = if ($Economia) { 14 } else { 30 } }

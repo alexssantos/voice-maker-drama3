@@ -5,7 +5,7 @@ Módulo de **produção de áudio com o Fish Audio Drama 3**: roda o modelo loca
 Saiu do repositório do Estúdio (`claude-motion-videos`) para poder ser usado, versionado e testado sozinho; o Estúdio é o primeiro consumidor.
 
 > Repositório **privado**. Aqui ficam os scripts, a documentação e os testes. **Não há pesos do modelo (23 GB)**, e o **motor** não está no git: os zips dele (cópia idêntica do release
-> oficial) ficam anexados ao [release `motor-v0.9.6`](https://github.com/alexssantos/voice-maker-drama3/releases/tag/motor-v0.9.6) deste repositório. `instalar.ps1` baixa motor e modelo para fora do repositório (`AI_TOOLS`).
+> oficial) ficam anexados ao [release `motor-v0.9.6`](https://github.com/alexssantos/voice-maker-drama3/releases/tag/motor-v0.9.6) deste repositório. `instalar.ps1` baixa o motor para a pasta `motor\` deste repositório (ignorada pelo git) e o modelo para `AI_TOOLS`.
 
 ## O que tem aqui
 
@@ -40,12 +40,12 @@ São três camadas, e só a primeira é código deste repositório:
 
 ### Tudo que vem de fora, e como baixar
 
-Nada abaixo está no git deste repositório. Os caminhos usam `AI_TOOLS` (padrão `D:\workspace\ai-tools`).
+Nada abaixo está no git deste repositório. O motor vai para `motor\` aqui dentro; o modelo usa `AI_TOOLS` (padrão `D:\workspace\ai-tools`).
 
 | Dependência | Para quê | Tamanho | De onde vem | Como instalar | Fica em |
 |---|---|---|---|---|---|
-| **audio.cpp 0.9.6, zip `bin` (`windows-x64-cuda13.3`)** | o motor: `audiocpp_cli`, `audiocpp_server`, `ggml-*.dll`, `model_specs`, `LICENSE` | 283 MB | [release oficial `v0.9.6`](https://github.com/0xShug0/audio.cpp/releases/tag/v0.9.6) e cópia idêntica no release `motor-v0.9.6` deste repo | `instalar.ps1` (confere SHA-256) | `AI_TOOLS\motores\audiocpp-0.9.6\` |
-| **audio.cpp 0.9.6, zip `cudart` (`cuda13.3`)** | DLLs de runtime do CUDA (`cublas`, `cudart`, `cufft`) para não depender do CUDA Toolkit instalado | 575 MB | idem (as DLLs são da NVIDIA) | `instalar.ps1` | mesma pasta |
+| **audio.cpp 0.9.6, zip `bin` (`windows-x64-cuda13.3`)** | o motor: `audiocpp_cli`, `audiocpp_server`, `ggml-*.dll`, `model_specs`, `LICENSE` | 283 MB | [release oficial `v0.9.6`](https://github.com/0xShug0/audio.cpp/releases/tag/v0.9.6) e cópia idêntica no release `motor-v0.9.6` deste repo | `instalar.ps1` (confere SHA-256) | `motor\audiocpp-0.9.6\` (neste repositório) |
+| **audio.cpp 0.9.6, zip `cudart` (`cuda13.3`)** | DLLs de runtime do CUDA (`cublas`, `cudart`, `cufft`) para não depender do CUDA Toolkit instalado | 575 MB | idem (as DLLs são da NVIDIA) | `instalar.ps1` | `motor\audiocpp-0.9.6\` |
 | **Modelo Drama 3 GGUF Q4_K_S (V2)** | os pesos da voz | 24,6 GB (22,9 GiB) | [`Jmica/Drama-3-GGUF`](https://huggingface.co/Jmica/Drama-3-GGUF), com `LICENSE` e `NOTICE` (Fish Audio Community License) | `instalar.ps1` (retoma download; SHA-256 conferido) | `AI_TOOLS\modelos\drama3\` |
 | **Driver NVIDIA** (CUDA 13) e uma GPU NVIDIA | roda o motor; o `nvidia-smi` mede VRAM livre | — | [nvidia.com/drivers](https://www.nvidia.com/drivers) | à mão | sistema |
 | **ffmpeg** | aplica a velocidade 1,10× (`atempo`) | ~100 MB | [ffmpeg.org](https://ffmpeg.org/download.html) ou `winget install ffmpeg` | à mão; precisa estar no PATH | sistema |
@@ -79,10 +79,11 @@ cd voice-maker-drama3
 .\instalar.ps1 -Origem oficial # motor direto do GitHub do audio.cpp (padrão "auto": release deste repo, senão o oficial)
 ```
 
-Por padrão tudo vai para `D:\workspace\ai-tools` (ou para `$env:AI_TOOLS`, ou `-AiTools <pasta>`):
+O **motor** fica dentro deste repositório, em `motor\audiocpp-0.9.6\` (pasta ignorada pelo git; `DRAMA3_MOTOR` aponta para outra). O **modelo**, que é grande, vai para `D:\workspace\ai-tools`
+(ou `$env:AI_TOOLS`, ou `-AiTools <pasta>`):
 
 ```
-<AI_TOOLS>\motores\audiocpp-0.9.6\audiocpp_cli.exe, audiocpp_server.exe e as DLLs
+<este repositório>\motor\audiocpp-0.9.6\audiocpp_cli.exe, audiocpp_server.exe e as DLLs
 <AI_TOOLS>\modelos\drama3\drama-3-backbone-8bit-experts-Q4_K_S.gguf
 ```
 
@@ -121,7 +122,7 @@ com a velocidade aplicada. Códigos de saída: `0` ok, `3` sem memória livre an
 | `-Economia` | desligado | banco de experts lido do arquivo mapeado (commit ~12 GB em vez de ~29 GB), ~2× mais lento; necessário para referências de 60 s |
 | `-CpuExperts`, `-CacheExperts`, `-Codec`, `-Modo`, `-LoteCodec`, `-CudaGraphs`, `-PrefillCacheMb` | config rápida | ajustes do motor (ver abaixo) |
 | `-RamMinGb`, `-VramMinMb`, `-EsperaMin`, `-Tentativas`, `-SemPreflight` | 19 GB, 5600 MiB, 10, 2 | regras de memória |
-| `-Motor` | `audiocpp-0.9.6` | caminho do `audiocpp_cli.exe` (para trocar de versão) |
+| `-Motor` | `motor\audiocpp-0.9.6\audiocpp_cli.exe` | caminho do `audiocpp_cli.exe` (para trocar de versão) |
 
 ### Fila com o modelo sempre carregado
 
@@ -160,8 +161,7 @@ CUDA graphs ligados, **contexto 8192**, **velocidade 1,10× por `ffmpeg atempo`*
 | Pico de memória virtual | **~40 GB** (RAM + pagefile) |
 | Ritmo da fala | 2,5 a 3,1 palavras/s a 1,10× (a seed muda ~10%): serve para estimar a duração |
 
-A geração é a mesma pelo CLI e pelo servidor (hash idêntico). Para voltar à config antiga (audio.cpp 0.9.4): `-Motor <...>\audiocpp\audiocpp_cli.exe -CpuExperts 36 -Codec same -Modo offline -CudaGraphs $false`
-(a tomada muda: mesma voz e seed, outra leitura).
+A geração é a mesma pelo CLI e pelo servidor (hash idêntico). A config antiga (audio.cpp 0.9.4) deixou de ser instalada; seus parâmetros seguem como opções (`-CpuExperts 36 -Codec same -Modo offline -CudaGraphs $false`), mas a tomada muda com o motor.
 
 ## Texto: tags de direção e pausas
 
@@ -190,11 +190,12 @@ Os scripts não conhecem o projeto que os chama; ele se anuncia por variáveis (
 
 | Variável | Para quê | Padrão |
 |---|---|---|
-| `AI_TOOLS` | raiz de `motores\` e `modelos\` | `D:\workspace\ai-tools` |
+| `AI_TOOLS` | raiz de `modelos\drama3\` (os pesos) | `D:\workspace\ai-tools` |
 | `DRAMA3_REFERENCIAS` | pasta das vozes de referência | `referencias\` |
 | `DRAMA3_PRONUNCIAS` | dicionário de pronúncia | `pronuncias.json` (se existir) |
 | `DRAMA3_ESTADO` | onde ficam `.ram.reserva`, `.gpu.lock` e `.gpu.dono` (compartilhados com outros trabalhos pesados do chamador) | `.estado\` (na fila: a pasta-mãe da fila) |
 | `DRAMA3_FILA` | pasta da fila (ou `-Fila`) | `.estado\voz-fila` |
+| `DRAMA3_MOTOR` | pasta do motor (`audiocpp_cli.exe`, `audiocpp_server.exe`) | `motor\audiocpp-0.9.6` |
 
 **Estúdio (`claude-motion-videos`)**: este repositório entra como submódulo em `pipeline/voz/drama3` (caminho configurável em `estudio.json`, chave `drama3Modulo`); o servidor
 do Estúdio define as variáveis acima apontando para as referências, as pronúncias e a pasta `apps/estudio` dele, e vigia a fila de 3 em 3 s para subir o anfitrião. O cliente C# do

@@ -9,3 +9,5 @@ referencias/*.mp3
 *.gguf
 *.zip
 _downloads/
+# o motor (DLLs, executáveis) é baixado por instalar.ps1 e fica nesta pasta, fora do git
+motor/
