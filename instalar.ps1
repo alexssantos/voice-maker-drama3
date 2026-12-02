@@ -73,11 +73,11 @@ if (-not $SemMotor) {
       if ($Origem -ne "oficial" -and (Get-Command gh -ErrorAction SilentlyContinue)) {
         Write-Host "  tentando o release motor-v$Versao deste repositório"
         New-Item -ItemType Directory -Force $tmp | Out-Null
-        & gh release download "motor-v$Versao" --repo alexssantos/drama3-voz --pattern $z --dir $tmp --clobber 2>$null
+        & gh release download "motor-v$Versao" --repo alexssantos/voice-maker-drama3 --pattern $z --dir $tmp --clobber 2>$null
         $baixou = ($LASTEXITCODE -eq 0 -and (Test-Path $zip))
       }
       if (-not $baixou) {
-        if ($Origem -eq "release") { throw "não consegui baixar $z do release do drama3-voz (gh instalado e logado? o release motor-v$Versao existe?)." }
+        if ($Origem -eq "release") { throw "não consegui baixar $z do release do voice-maker-drama3 (gh instalado e logado? o release motor-v$Versao existe?)." }
         Baixar "$base/$z" $zip
       }
       $esperado = if ($motorHashes.ContainsKey($Versao)) { $motorHashes[$Versao][$z] } else { $null }

@@ -1,11 +1,11 @@
-# drama3-voz
+# voice-maker-drama3
 
 Módulo de **produção de áudio com o Fish Audio Drama 3**: roda o modelo localmente (GPU NVIDIA, Windows) pelo motor
 [audio.cpp](https://github.com/0xShug0/audio.cpp), clonando uma voz de referência, e atende vários pedidos com o **modelo carregado uma vez só**.
 Saiu do repositório do Estúdio (`claude-motion-videos`) para poder ser usado, versionado e testado sozinho; o Estúdio é o primeiro consumidor.
 
 > Repositório **privado**. Aqui ficam os scripts, a documentação e os testes. **Não há pesos do modelo (23 GB)**, e o **motor** não está no git: os zips dele (cópia idêntica do release
-> oficial) ficam anexados ao [release `motor-v0.9.6`](https://github.com/alexssantos/drama3-voz/releases/tag/motor-v0.9.6) deste repositório. `instalar.ps1` baixa motor e modelo para fora do repositório (`AI_TOOLS`).
+> oficial) ficam anexados ao [release `motor-v0.9.6`](https://github.com/alexssantos/voice-maker-drama3/releases/tag/motor-v0.9.6) deste repositório. `instalar.ps1` baixa motor e modelo para fora do repositório (`AI_TOOLS`).
 
 ## O que tem aqui
 
@@ -20,6 +20,41 @@ Saiu do repositório do Estúdio (`claude-motion-videos`) para poder ser usado, 
 | `docs/calibracao.md` | O que se mediu sobre referência, temperatura, seed e tags (critério de "mesma voz"). |
 | `referencias/` | Onde ficam as vozes de referência (`.wav` + `.txt`; os `.wav` não entram no git). |
 | `THIRD_PARTY.md` | Licenças do motor, do modelo e da voz. |
+
+## O que é o quê (motor, modelo e dependências)
+
+São três camadas, e só a primeira é código deste repositório:
+
+1. **Scripts deste repositório** (`drama3-tts.ps1`, `drama3-fila.ps1`, `pedir.ps1`, `instalar.ps1`): preparam o texto, conferem memória, chamam o motor, aplicam a velocidade e organizam a fila.
+2. **O motor: [audio.cpp](https://github.com/0xShug0/audio.cpp)** (ShugoAI LLC, Apache 2.0). É um programa em C++ sobre o `ggml` que **executa** modelos de áudio (voz, transcrição, música) no próprio
+   computador, sem Python, lendo modelos no formato GGUF. Aqui usamos três executáveis do pacote: `audiocpp_cli.exe` (uma geração por execução; carrega o modelo, gera e sai),
+   `audiocpp_server.exe` (fica de pé com o modelo carregado e atende pedidos HTTP: é o que a fila usa) e `audiocpp_gguf.exe` (ferramenta de conversão, não usada pelos scripts). O motor não "sabe" falar:
+   ele só roda o modelo que você aponta. Pasta `model_specs/` lista as opções de cada modelo (para o Drama 3: `fish_drama3.json`).
+3. **O modelo: Fish Audio Drama 3** ([`fishaudio/drama-3`](https://huggingface.co/fishaudio/drama-3), © 39 AI, Inc.). É um modelo de **texto para fala com clonagem de voz**: recebe o texto (com
+   [tags de direção](#texto-tags-de-direção-e-pausas)) e uma **gravação de referência com a transcrição** e gera a fala com o timbre dela, em vários idiomas (o idioma é detectado pelo texto; o sotaque vem da
+   referência). Por dentro é um modelo de **mistura de especialistas (MoE)**: um "backbone" de linguagem e 40 camadas com muitos "experts", dos quais poucos são usados por passo; gera *tokens* acústicos
+   (~21,5 quadros por segundo) que um codec (DAC) transforma em áudio. Por isso o arquivo é grande (23 GB) mas cada passo calcula só uma parte dele, e por isso o motor consegue deixar os experts na RAM
+   e subir só os necessários para a GPU (é o "MoE staged" da config rápida). O arquivo usado é a **conversão GGUF da comunidade** [`Jmica/Drama-3-GGUF`](https://huggingface.co/Jmica/Drama-3-GGUF), versão V2
+   (checkpoint de 29/out/2026), perfil `drama-3-backbone-8bit-experts-Q4_K_S.gguf`: experts em Q4_K (4 bits), resto do backbone em Q8_0, codec em FP16. Não é o modelo original da Fish nem foi retreinado:
+   só quantizado e empacotado para o audio.cpp. Existem perfis menores (Q2_K, 15,9 GiB; Q3_K_S, 18,9 GiB) e maiores (F32 nos routers, 23 GiB; BF16 na cabeça, 23,9 GiB); **só o Q4_K_S foi medido e calibrado aqui**.
+
+### Tudo que vem de fora, e como baixar
+
+Nada abaixo está no git deste repositório. Os caminhos usam `AI_TOOLS` (padrão `D:\workspace\ai-tools`).
+
+| Dependência | Para quê | Tamanho | De onde vem | Como instalar | Fica em |
+|---|---|---|---|---|---|
+| **audio.cpp 0.9.6, zip `bin` (`windows-x64-cuda13.3`)** | o motor: `audiocpp_cli`, `audiocpp_server`, `ggml-*.dll`, `model_specs`, `LICENSE` | 283 MB | [release oficial `v0.9.6`](https://github.com/0xShug0/audio.cpp/releases/tag/v0.9.6) e cópia idêntica no release `motor-v0.9.6` deste repo | `instalar.ps1` (confere SHA-256) | `AI_TOOLS\motores\audiocpp-0.9.6\` |
+| **audio.cpp 0.9.6, zip `cudart` (`cuda13.3`)** | DLLs de runtime do CUDA (`cublas`, `cudart`, `cufft`) para não depender do CUDA Toolkit instalado | 575 MB | idem (as DLLs são da NVIDIA) | `instalar.ps1` | mesma pasta |
+| **Modelo Drama 3 GGUF Q4_K_S (V2)** | os pesos da voz | 24,6 GB (22,9 GiB) | [`Jmica/Drama-3-GGUF`](https://huggingface.co/Jmica/Drama-3-GGUF), com `LICENSE` e `NOTICE` (Fish Audio Community License) | `instalar.ps1` (retoma download; SHA-256 conferido) | `AI_TOOLS\modelos\drama3\` |
+| **Driver NVIDIA** (CUDA 13) e uma GPU NVIDIA | roda o motor; o `nvidia-smi` mede VRAM livre | — | [nvidia.com/drivers](https://www.nvidia.com/drivers) | à mão | sistema |
+| **ffmpeg** | aplica a velocidade 1,10× (`atempo`) | ~100 MB | [ffmpeg.org](https://ffmpeg.org/download.html) ou `winget install ffmpeg` | à mão; precisa estar no PATH | sistema |
+| **PowerShell 5.1+** e **curl.exe** | rodam os scripts e os downloads | — | já vêm no Windows 10/11 | — | sistema |
+| **gh (GitHub CLI)** *(opcional)* | baixar o motor do release deste repo; sem ele o `instalar.ps1` usa o download oficial | — | [cli.github.com](https://cli.github.com) | à mão | sistema |
+| **Voz de referência** `<nome>.wav` + `<nome>.txt` | o timbre a clonar; **é seu e não vem com nada** | 10–60 s | gravação própria, com consentimento de quem fala | à mão, em `referencias\` (ou `DRAMA3_REFERENCIAS`) | `referencias\` |
+
+O que **não** é dependência do módulo: Whisper, Python e o Estúdio. O Estúdio usa o Whisper (no `pausas.py` e na conferência de texto) em volta deste módulo, mas gerar áudio aqui só precisa da tabela acima.
+Arquivos que o módulo cria sozinho: `.estado\` (fila, travas, logs) e `AI_TOOLS\_downloads\` (zips do motor; pode apagar depois de instalar).
 
 ## Requisitos
 
@@ -37,8 +72,8 @@ memória** e, se não chegar, sai com código 3 e a causa. Se a geração cair p
 ## Instalação
 
 ```powershell
-git clone https://github.com/alexssantos/drama3-voz.git
-cd drama3-voz
+git clone https://github.com/alexssantos/voice-maker-drama3.git
+cd voice-maker-drama3
 .\instalar.ps1 -Verificar     # o que já existe e o que falta
 .\instalar.ps1                # baixa motor (0.9.6, ~850 MB) e modelo (23 GB), conferindo SHA-256
 .\instalar.ps1 -Origem oficial # motor direto do GitHub do audio.cpp (padrão "auto": release deste repo, senão o oficial)
