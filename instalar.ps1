@@ -1,9 +1,10 @@
 ﻿# Instala (ou confere) o que o Drama 3 precisa fora deste repositório: o motor audio.cpp e o modelo GGUF.
-# Nada disso é versionado aqui (motor: 335 MB de DLLs com CUDA; modelo: 23 GB sob a Fish Audio Community License).
+# Nada disso é versionado no git (motor: zips anexados ao release motor-v<versão> deste repositório ou do audio.cpp; modelo: 23 GB sob a Fish Audio Community License).
 #
 #   .\instalar.ps1 -Verificar            confere motor, modelo, GPU e RAM; não baixa nada
 #   .\instalar.ps1                       baixa o que faltar (retoma download interrompido) e confere o SHA-256
 #   .\instalar.ps1 -AiTools E:\ia        outra raiz (padrão: $env:AI_TOOLS ou D:\workspace\ai-tools)
+#   .\instalar.ps1 -Origem oficial      motor direto do GitHub do audio.cpp (padrão "auto": release deste repo, senão o oficial)
 #   .\instalar.ps1 -SemModelo            só o motor;  -SemMotor: só o modelo;  -ConferirSha: SHA-256 do modelo também no -Verificar (~1 min)
 #
 # Layout (o mesmo que drama3-tts.ps1 e drama3-fila.ps1 esperam):
@@ -15,7 +16,10 @@ param(
   [switch]$Verificar,
   [switch]$SemMotor,
   [switch]$SemModelo,
-  [switch]$ConferirSha
+  [switch]$ConferirSha,
+  # De onde vem o motor: "release" = zips anexados ao release motor-v<versão> deste repositório (precisa do gh logado), "oficial" = GitHub do audio.cpp,
+  # "auto" (padrão) = tenta o release e, se não der, o oficial. Os dois são o mesmo zip: o SHA-256 confere igual.
+  [ValidateSet("auto", "release", "oficial")] [string]$Origem = "auto"
 )
 $ErrorActionPreference = "Stop"
 try { [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false) } catch { }
@@ -65,7 +69,17 @@ if (-not $SemMotor) {
     $base = "https://github.com/0xShug0/audio.cpp/releases/download/v$Versao"
     foreach ($z in @("audio-v$Versao-bin-windows-x64-cuda13.3.zip", "audio-v$Versao-cudart-windows-x64-cuda13.3.zip")) {
       $zip = Join-Path $tmp $z
-      Baixar "$base/$z" $zip
+      $baixou = $false
+      if ($Origem -ne "oficial" -and (Get-Command gh -ErrorAction SilentlyContinue)) {
+        Write-Host "  tentando o release motor-v$Versao deste repositório"
+        New-Item -ItemType Directory -Force $tmp | Out-Null
+        & gh release download "motor-v$Versao" --repo alexssantos/drama3-voz --pattern $z --dir $tmp --clobber 2>$null
+        $baixou = ($LASTEXITCODE -eq 0 -and (Test-Path $zip))
+      }
+      if (-not $baixou) {
+        if ($Origem -eq "release") { throw "não consegui baixar $z do release do drama3-voz (gh instalado e logado? o release motor-v$Versao existe?)." }
+        Baixar "$base/$z" $zip
+      }
       $esperado = if ($motorHashes.ContainsKey($Versao)) { $motorHashes[$Versao][$z] } else { $null }
       if ($esperado) {
         if ((Sha $zip) -ne $esperado) { throw "SHA-256 de $z não confere (apague $zip e rode de novo)." }

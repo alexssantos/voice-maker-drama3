@@ -4,8 +4,8 @@ Módulo de **produção de áudio com o Fish Audio Drama 3**: roda o modelo loca
 [audio.cpp](https://github.com/0xShug0/audio.cpp), clonando uma voz de referência, e atende vários pedidos com o **modelo carregado uma vez só**.
 Saiu do repositório do Estúdio (`claude-motion-videos`) para poder ser usado, versionado e testado sozinho; o Estúdio é o primeiro consumidor.
 
-> Repositório **privado**. Aqui ficam só os scripts, a documentação e os testes. **Não há pesos do modelo (23 GB) nem binários do motor**:
-> `instalar.ps1` baixa os dois para fora do repositório (`AI_TOOLS`).
+> Repositório **privado**. Aqui ficam os scripts, a documentação e os testes. **Não há pesos do modelo (23 GB)**, e o **motor** não está no git: os zips dele (cópia idêntica do release
+> oficial) ficam anexados ao [release `motor-v0.9.6`](https://github.com/alexssantos/drama3-voz/releases/tag/motor-v0.9.6) deste repositório. `instalar.ps1` baixa motor e modelo para fora do repositório (`AI_TOOLS`).
 
 ## O que tem aqui
 
@@ -40,7 +40,8 @@ memória** e, se não chegar, sai com código 3 e a causa. Se a geração cair p
 git clone https://github.com/alexssantos/drama3-voz.git
 cd drama3-voz
 .\instalar.ps1 -Verificar     # o que já existe e o que falta
-.\instalar.ps1                # baixa motor (0.9.6, ~850 MB de download) e modelo (23 GB), conferindo SHA-256
+.\instalar.ps1                # baixa motor (0.9.6, ~850 MB) e modelo (23 GB), conferindo SHA-256
+.\instalar.ps1 -Origem oficial # motor direto do GitHub do audio.cpp (padrão "auto": release deste repo, senão o oficial)
 ```
 
 Por padrão tudo vai para `D:\workspace\ai-tools` (ou para `$env:AI_TOOLS`, ou `-AiTools <pasta>`):
@@ -50,7 +51,7 @@ Por padrão tudo vai para `D:\workspace\ai-tools` (ou para `$env:AI_TOOLS`, ou `
 <AI_TOOLS>\modelos\drama3\drama-3-backbone-8bit-experts-Q4_K_S.gguf
 ```
 
-O motor vem dos [releases do audio.cpp](https://github.com/0xShug0/audio.cpp/releases) (build `windows-x64-cuda13.3`, mais o zip `cudart`). O modelo é o
+O motor é o build `windows-x64-cuda13.3` mais o zip `cudart` do [audio.cpp](https://github.com/0xShug0/audio.cpp/releases), pegos do release `motor-v0.9.6` deste repositório (precisa do `gh` logado) ou, se não der, do oficial; o SHA-256 é o mesmo. O modelo é o
 GGUF Q4_K_S de [`Jmica/Drama-3-GGUF`](https://huggingface.co/Jmica/Drama-3-GGUF) (conversão do `fishaudio/drama-3`). O download do modelo implica aceitar a
 **Fish Audio Community License** (ver [Licenças](#licenças-e-consentimento)).
 
@@ -168,7 +169,7 @@ protocolo (`FilaVoz.cs`) fica no Estúdio.
 
 Resumo (detalhes em [`THIRD_PARTY.md`](THIRD_PARTY.md)):
 
-- **audio.cpp**: Apache 2.0 (ShugoAI LLC). Permite redistribuir, mas este repositório não inclui o binário: o `instalar.ps1` baixa o release oficial e confere o SHA-256.
+- **audio.cpp**: Apache 2.0 (ShugoAI LLC). Permite redistribuir: os zips oficiais, sem alteração, estão anexados ao release `motor-v0.9.6` (não ao git); o `instalar.ps1` confere o SHA-256.
   Quem redistribuir o binário precisa manter o `LICENSE` e o aviso de copyright; as DLLs do CUDA têm a licença da NVIDIA.
 - **Modelo Drama 3 (Fish Audio)**: **Fish Audio Community License 1.0**. Uso de pesquisa e não comercial livre; **uso comercial só com receita anual abaixo de US$ 500 mil**
   (acima disso, licença própria com a Fish: business@fish.audio); **serviço hospedado** (API/site onde terceiros mandam texto/voz) exige licença à parte. Entregar só o áudio gerado

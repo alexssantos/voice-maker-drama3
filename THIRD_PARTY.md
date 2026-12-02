@@ -4,14 +4,14 @@ Este repositório contém **só scripts, documentação e testes**. Nada abaixo 
 
 | Componente | Origem | Licença | Como entra |
 |---|---|---|---|
-| audio.cpp 0.9.6 (motor) | <https://github.com/0xShug0/audio.cpp> © 2026 ShugoAI LLC | Apache License 2.0 | baixado do release oficial por `instalar.ps1` (SHA-256 conferido), fora do repositório. O release traz o `LICENSE` ao lado dos binários |
+| audio.cpp 0.9.6 (motor) | <https://github.com/0xShug0/audio.cpp> © 2026 ShugoAI LLC | Apache License 2.0 | zips oficiais sem alteração anexados ao release `motor-v0.9.6` deste repositório (fora do git); `instalar.ps1` baixa dali ou do oficial e confere o SHA-256. O zip traz o `LICENSE` ao lado dos binários |
 | DLLs do CUDA (`cublas`, `cudart`, `cufft`) | NVIDIA, dentro do zip `cudart` do release | licença de redistribuição do CUDA Toolkit da NVIDIA | idem; não são nossas |
 | Fish Audio Drama 3 (modelo) | <https://huggingface.co/fishaudio/drama-3> © 39 AI, Inc. (Fish Audio) | **Fish Audio Community License 1.0** | conversão GGUF de <https://huggingface.co/Jmica/Drama-3-GGUF> (Q4_K_S, ~23 GB), baixada por `instalar.ps1` com o `LICENSE` e o `NOTICE` |
 
-## Por que o motor não está no repositório
+## Por que o motor fica no release e não no git
 
-A Apache 2.0 permitiria redistribuir, mas são centenas de MB de binários com DLLs da NVIDIA, que mudam a cada versão. Baixar o release oficial com hash fixado é mais leve, mais
-atualizável e evita carregar a licença da NVIDIA junto. Para outra versão: `.\instalar.ps1 -Versao 0.9.x` (sem hash fixado, o script avisa que não conferiu) e `-Motor` nos scripts.
+A Apache 2.0 permite redistribuir (manter o `LICENSE` e o aviso de copyright, que vão dentro do zip). São centenas de MB de binários com DLLs da NVIDIA que mudam a cada versão,
+então ficam como anexo de release, sem inchar o histórico do git. Se o release sumir, o download oficial continua valendo. Para outra versão: `.\instalar.ps1 -Versao 0.9.x` (sem hash fixado, o script avisa que não conferiu) e `-Motor` nos scripts.
 
 ## Fish Audio Community License: o que importa aqui
 
