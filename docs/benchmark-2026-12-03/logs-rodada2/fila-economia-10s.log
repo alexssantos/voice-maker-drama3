@@ -1,0 +1,11 @@
+[pedir] bilhete 20261203-141100-a229 na fila (<pasta-do-teste>\fila-economia)
+[drama3] ✓ Memória ok para o Drama 3 · RAM livre 27,4 GB · memória virtual livre 33,4 GB · VRAM livre 7524 MiB
+[drama3] ▶ Drama 3: 3 trechos (246 caracteres) · previsão ~28s na RTX 5050 (sem contar a carga do modelo) · uma linha de progresso por minuto.
+[drama3] ✓ Memória ok para o Drama 3 · RAM livre 27,4 GB · memória virtual livre 33,4 GB · VRAM livre 7524 MiB
+[drama3] ✓ Windows garantiu 14 GB de memória virtual para o motor (RAM + arquivo de paginação).
+[drama3] ✓ Experts calculados na GPU: banco de experts na RAM (lido do arquivo, modo economia), 12 slots por camada na VRAM, codec na CPU.
+[drama3] ✓ Modelo carregado em 14s (o próximo pedido da fila usa o mesmo modelo, sem recarregar).
+[drama3] ▶ [██████░░░░░░░░░░░░░░]  32% · trecho 1 de 3 · 1min01s de execução · faltam ~19s · áudio 0s · motor 8,6 GB · RAM livre 18,3 GB · VRAM livre 1028 MiB
+[drama3] ✓ Áudio gerado: 3 trechos em 2min07s · áudio bruto 12s.
+[drama3] ✓ Velocidade 1.1× aplicada · total 2min07s.
+[pedir] pronto: <pasta-do-teste>\fila-economia-10s.wav

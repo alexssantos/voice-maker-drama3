@@ -1,0 +1,20 @@
+[pedir] bilhete 20261203-135512-ed10 na fila (<pasta-do-teste>\fila-pinado)
+[drama3] ▶ Drama 3: 80 trechos (5.288 caracteres) · previsão ~10min43s na RTX 5050 (sem contar a carga do modelo) · uma linha de progresso por minuto.
+[drama3] ✓ Modelo já carregado: sem recarregar.
+[drama3] ▶ [█░░░░░░░░░░░░░░░░░░░]   3% · trecho 2 de 80 · 1min02s de execução · faltam ~12min22s · áudio 3s · motor 10,3 GB · RAM livre 5,4 GB · VRAM livre 901 MiB
+[drama3] ▶ [██░░░░░░░░░░░░░░░░░░]  10% · trecho 8 de 80 · 2min01s de execução · faltam ~12min21s · áudio 24s · motor 10,3 GB · RAM livre 5,2 GB · VRAM livre 841 MiB
+[drama3] ▶ [███░░░░░░░░░░░░░░░░░]  16% · trecho 13 de 80 · 3min01s de execução · faltam ~12min36s · áudio 49s · motor 10,4 GB · RAM livre 5,4 GB · VRAM livre 847 MiB
+[drama3] ▶ [████░░░░░░░░░░░░░░░░]  22% · trecho 17 de 80 · 4min02s de execução · faltam ~11min57s · áudio 1min08s · motor 10,4 GB · RAM livre 5,2 GB · VRAM livre 845 MiB
+[drama3] ▶ [██████░░░░░░░░░░░░░░]  28% · trecho 22 de 80 · 5min02s de execução · faltam ~11min22s · áudio 1min30s · motor 10,4 GB · RAM livre 5,1 GB · VRAM livre 855 MiB
+[drama3] ▶ [███████░░░░░░░░░░░░░]  34% · trecho 28 de 80 · 6min03s de execução · faltam ~10min18s · áudio 1min52s · motor 10,3 GB · RAM livre 5,1 GB · VRAM livre 851 MiB
+[drama3] ▶ [████████░░░░░░░░░░░░]  39% · trecho 32 de 80 · 7min03s de execução · faltam ~9min54s · áudio 2min16s · motor 10,4 GB · RAM livre 4,9 GB · VRAM livre 825 MiB
+[drama3] ▶ [█████████░░░░░░░░░░░]  46% · trecho 37 de 80 · 8min03s de execução · faltam ~8min40s · áudio 2min33s · motor 10,4 GB · RAM livre 5,1 GB · VRAM livre 876 MiB
+[drama3] ▶ [██████████░░░░░░░░░░]  50% · trecho 41 de 80 · 9min04s de execução · faltam ~8min13s · áudio 3min00s · motor 10,4 GB · RAM livre 5,1 GB · VRAM livre 839 MiB
+[drama3] ▶ [███████████░░░░░░░░░]  55% · trecho 45 de 80 · 10min05s de execução · faltam ~7min33s · áudio 3min25s · motor 10,3 GB · RAM livre 5,1 GB · VRAM livre 834 MiB
+[drama3] ▶ [████████████░░░░░░░░]  61% · trecho 50 de 80 · 11min05s de execução · faltam ~6min34s · áudio 3min44s · motor 10,3 GB · RAM livre 4,6 GB · VRAM livre 855 MiB
+[drama3] ▶ [██████████████░░░░░░]  68% · trecho 55 de 80 · 12min05s de execução · faltam ~5min24s · áudio 4min05s · motor 10,4 GB · RAM livre 4,3 GB · VRAM livre 865 MiB
+[drama3] ▶ [███████████████░░░░░]  74% · trecho 60 de 80 · 13min06s de execução · faltam ~4min24s · áudio 4min28s · motor 10,3 GB · RAM livre 4,7 GB · VRAM livre 837 MiB
+[drama3] ▶ [████████████████░░░░]  79% · trecho 64 de 80 · 14min09s de execução · faltam ~3min37s · áudio 4min52s · motor 10,5 GB · RAM livre 4,5 GB · VRAM livre 854 MiB
+[drama3] ✓ Áudio gerado: 66 trechos em 14min34s · áudio bruto 5min00s.
+[drama3] ✓ Velocidade 1.1× aplicada · total 14min35s.
+[pedir] pronto: <pasta-do-teste>\fila-pinado-300s.wav

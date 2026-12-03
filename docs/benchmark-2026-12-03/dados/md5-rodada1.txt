@@ -1,0 +1,8 @@
+83a4156a011098980b14d9c784829418 *pinado-10s-bruta.wav
+c256fcc7fd401a9b2b427a53ea36f656 *pinado-300s-bruta.wav
+5454d4a1d62464886ff303cc7cb444af *pinado-30s-bruta.wav
+b32a1e4072991f4cbe0359a55820f959 *pinado-60s-bruta.wav
+83a4156a011098980b14d9c784829418 *economia-10s-bruta.wav
+c256fcc7fd401a9b2b427a53ea36f656 *economia-300s-bruta.wav
+5454d4a1d62464886ff303cc7cb444af *economia-30s-bruta.wav
+b32a1e4072991f4cbe0359a55820f959 *economia-60s-bruta.wav

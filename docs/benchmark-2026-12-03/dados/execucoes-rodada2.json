@@ -1,0 +1,92 @@
+[
+    {
+        "nome":  "rep-pinado-1",
+        "rc":  0,
+        "parede_s":  263.5
+    },
+    {
+        "nome":  "rep-economia-1",
+        "rc":  0,
+        "parede_s":  325.1
+    },
+    {
+        "nome":  "rep-pinado-2",
+        "rc":  0,
+        "parede_s":  260.5
+    },
+    {
+        "nome":  "rep-economia-2",
+        "rc":  0,
+        "parede_s":  323.1
+    },
+    {
+        "nome":  "rep-pinado-3",
+        "rc":  0,
+        "parede_s":  261.6
+    },
+    {
+        "nome":  "rep-economia-3",
+        "rc":  0,
+        "parede_s":  319.1
+    },
+    {
+        "nome":  "cache-pinado-8",
+        "rc":  0,
+        "parede_s":  262.6
+    },
+    {
+        "nome":  "cache-pinado-16",
+        "rc":  0,
+        "parede_s":  269.8
+    },
+    {
+        "nome":  "cache-economia-8",
+        "rc":  0,
+        "parede_s":  320
+    },
+    {
+        "nome":  "cache-economia-16",
+        "rc":  0,
+        "parede_s":  293
+    },
+    {
+        "nome":  "fila-pinado-10s",
+        "rc":  0,
+        "parede_s":  107.6
+    },
+    {
+        "nome":  "fila-pinado-30s",
+        "rc":  0,
+        "parede_s":  144
+    },
+    {
+        "nome":  "fila-pinado-60s",
+        "rc":  0,
+        "parede_s":  226.5
+    },
+    {
+        "nome":  "fila-pinado-300s",
+        "rc":  0,
+        "parede_s":  877.7
+    },
+    {
+        "nome":  "fila-economia-10s",
+        "rc":  0,
+        "parede_s":  129.8
+    },
+    {
+        "nome":  "fila-economia-30s",
+        "rc":  0,
+        "parede_s":  174
+    },
+    {
+        "nome":  "fila-economia-60s",
+        "rc":  0,
+        "parede_s":  278.7
+    },
+    {
+        "nome":  "fila-economia-300s",
+        "rc":  0,
+        "parede_s":  1119.1
+    }
+]

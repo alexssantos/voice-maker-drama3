@@ -1,0 +1,13 @@
+{"t":"2026-12-03T14:11:00.7567692-03:00","chave":"20261203-141100-a229:fila","id":"20261203-141100-a229","ev":"fila","quem":"bench","origem":"cli","msg":"Entrou na fila de voz."}
+{"t":"2026-12-03T14:11:01.5258309-03:00","chave":"20261203-141100-a229:inicio","id":"20261203-141100-a229","ev":"inicio","quem":"bench","origem":"cli","ep":null,"msg":"Começou a gerar."}
+{"t":"2026-12-03T14:11:16.2295459-03:00","chave":"20261203-141100-a229:modelo","id":"20261203-141100-a229","ev":"modelo","quem":"bench","origem":"cli","ep":null,"msg":"Modelo carregado em 14s.","naFila":0,"seg":14.3}
+{"t":"2026-12-03T14:13:08.7937639-03:00","chave":"20261203-141100-a229:ok","id":"20261203-141100-a229","ev":"ok","quem":"bench","origem":"cli","ep":null,"msg":"Áudio pronto em 2min07s.","audioSeg":12.4,"seg":127.3}
+{"t":"2026-12-03T14:13:10.5559930-03:00","chave":"20261203-141310-ac9b:fila","id":"20261203-141310-ac9b","ev":"fila","quem":"bench","origem":"cli","msg":"Entrou na fila de voz."}
+{"t":"2026-12-03T14:13:10.9736582-03:00","chave":"20261203-141310-ac9b:inicio","id":"20261203-141310-ac9b","ev":"inicio","quem":"bench","origem":"cli","ep":null,"msg":"Começou a gerar."}
+{"t":"2026-12-03T14:16:01.9348943-03:00","chave":"20261203-141310-ac9b:ok","id":"20261203-141310-ac9b","ev":"ok","quem":"bench","origem":"cli","ep":null,"msg":"Áudio pronto em 2min51s.","audioSeg":35.8,"seg":171}
+{"t":"2026-12-03T14:16:04.5863109-03:00","chave":"20261203-141604-b35a:fila","id":"20261203-141604-b35a","ev":"fila","quem":"bench","origem":"cli","msg":"Entrou na fila de voz."}
+{"t":"2026-12-03T14:16:04.8202468-03:00","chave":"20261203-141604-b35a:inicio","id":"20261203-141604-b35a","ev":"inicio","quem":"bench","origem":"cli","ep":null,"msg":"Começou a gerar."}
+{"t":"2026-12-03T14:20:41.3072690-03:00","chave":"20261203-141604-b35a:ok","id":"20261203-141604-b35a","ev":"ok","quem":"bench","origem":"cli","ep":null,"msg":"Áudio pronto em 4min36s.","audioSeg":64.1,"seg":276.5}
+{"t":"2026-12-03T14:20:43.2623429-03:00","chave":"20261203-142043-f8e4:fila","id":"20261203-142043-f8e4","ev":"fila","quem":"bench","origem":"cli","msg":"Entrou na fila de voz."}
+{"t":"2026-12-03T14:20:43.4929008-03:00","chave":"20261203-142043-f8e4:inicio","id":"20261203-142043-f8e4","ev":"inicio","quem":"bench","origem":"cli","ep":null,"msg":"Começou a gerar."}
+{"t":"2026-12-03T14:39:20.4370207-03:00","chave":"20261203-142043-f8e4:ok","id":"20261203-142043-f8e4","ev":"ok","quem":"bench","origem":"cli","ep":null,"msg":"Áudio pronto em 18min37s.","audioSeg":300,"seg":1116.9}

@@ -1,0 +1,9 @@
+[drama3] ✓ Memória ok para o Drama 3 · RAM livre 28,6 GB · memória virtual livre 33,3 GB · VRAM livre 7374 MiB
+[drama3] ▶ Drama 3: 9 trechos (654 caracteres) · previsão ~1min57s na RTX 5050 · uma linha de progresso por minuto.
+[drama3] ✓ Experts calculados na GPU: banco de experts na RAM (pinado), 12 slots por camada na VRAM, codec na CPU.
+[drama3] ✓ Windows garantiu 30 GB de memória virtual para o motor (RAM + arquivo de paginação).
+[drama3] ▶ Carregando o modelo [████████████████████] 100% · 1min01s de execução · motor 16,8 GB · RAM livre 1,5 GB · VRAM livre 1250 MiB
+[drama3] ▶ [█████████░░░░░░░░░░░]  47% · trecho 5 de 9 · 2min02s de execução · faltam ~49s · áudio 15s · motor 13,2 GB · RAM livre 4,4 GB · VRAM livre 783 MiB
+[drama3] ▶ [████████████████████] 100% · trecho 9 de 9 · 3min03s de execução · faltam ~0s · áudio 36s · motor 6,1 GB · RAM livre 21,6 GB · VRAM livre 4719 MiB
+[drama3] ✓ Áudio gerado: 9 trechos em 3min04s · áudio bruto 36s.
+[drama3] ✓ Velocidade 1.1× aplicada · total 3min06s.

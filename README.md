@@ -18,6 +18,7 @@ Saiu do repositório do Estúdio (`claude-motion-videos`) para poder ser usado, 
 | `testes/testar.ps1` | Testes sem GPU: sintaxe, protocolo do bilhete e conferência da instalação. |
 | `docs/protocolo-fila.md` | Formato dos arquivos da fila (para quem escreve um cliente em outra linguagem). |
 | `docs/calibracao.md` | O que se mediu sobre referência, temperatura, seed e tags (critério de "mesma voz"). |
+| `docs/benchmark-pinado-x-economia.md` | Benchmark de 3/dez/2026: modo pinado × economia com a ref de 60 s (tempos, RAM, VRAM, memória virtual, fila e cache de experts). Dados e gráficos em `docs/benchmark-2026-12-03/`. |
 | `referencias/` | Onde ficam as vozes de referência (`.wav` + `.txt`; os `.wav` não entram no git). |
 | `THIRD_PARTY.md` | Licenças do motor, do modelo e da voz. |
 
@@ -161,7 +162,9 @@ CUDA graphs ligados, **contexto 8192**, **velocidade 1,10× por `ffmpeg atempo`*
 | Pico de memória virtual | **~40 GB** (RAM + pagefile) |
 | Ritmo da fala | 2,5 a 3,1 palavras/s a 1,10× (a seed muda ~10%): serve para estimar a duração |
 
-A geração é a mesma pelo CLI e pelo servidor (hash idêntico). A config antiga (audio.cpp 0.9.4) deixou de ser instalada; seus parâmetros seguem como opções (`-CpuExperts 36 -Codec same -Modo offline -CudaGraphs $false`), mas a tomada muda com o motor.
+**Pinado × economia com a ref de 60 s** (3/dez/2026, perfil calibrado A): o áudio é idêntico nos dois modos (MD5 igual); o pinado é ~25% mais rápido na geração (5 min de áudio: 920 s contra 1116 s) mas deixa a RAM livre perto de zero e a memória virtual a ~1 GB do limite; o economia deixa ~9 GB de RAM livre. Detalhes em [`docs/benchmark-pinado-x-economia.md`](docs/benchmark-pinado-x-economia.md).
+
+A geração é a mesma pelo CLI e pelo servidor (hash idêntico). (Na rodada de 3/dez, a fila gerou o mesmo áudio do CLI em 10 s, 30 s e 1 min, mas não nos 5 min.) A config antiga (audio.cpp 0.9.4) deixou de ser instalada; seus parâmetros seguem como opções (`-CpuExperts 36 -Codec same -Modo offline -CudaGraphs $false`), mas a tomada muda com o motor.
 
 ## Texto: tags de direção e pausas
 

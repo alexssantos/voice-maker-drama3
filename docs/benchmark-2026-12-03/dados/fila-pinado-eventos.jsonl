@@ -1,0 +1,13 @@
+{"t":"2026-12-03T13:47:15.0018708-03:00","chave":"20261203-134714-03d8:fila","id":"20261203-134714-03d8","ev":"fila","quem":"bench","origem":"cli","msg":"Entrou na fila de voz."}
+{"t":"2026-12-03T13:47:15.7678154-03:00","chave":"20261203-134714-03d8:inicio","id":"20261203-134714-03d8","ev":"inicio","quem":"bench","origem":"cli","ep":null,"msg":"Começou a gerar."}
+{"t":"2026-12-03T13:47:46.8002940-03:00","chave":"20261203-134714-03d8:modelo","id":"20261203-134714-03d8","ev":"modelo","quem":"bench","origem":"cli","ep":null,"msg":"Modelo carregado em 31s.","naFila":0,"seg":30.6}
+{"t":"2026-12-03T13:49:00.7487126-03:00","chave":"20261203-134714-03d8:ok","id":"20261203-134714-03d8","ev":"ok","quem":"bench","origem":"cli","ep":null,"msg":"Áudio pronto em 1min45s.","audioSeg":12.4,"seg":105}
+{"t":"2026-12-03T13:49:03.1545166-03:00","chave":"20261203-134903-02ec:fila","id":"20261203-134903-02ec","ev":"fila","quem":"bench","origem":"cli","msg":"Entrou na fila de voz."}
+{"t":"2026-12-03T13:49:03.6566953-03:00","chave":"20261203-134903-02ec:inicio","id":"20261203-134903-02ec","ev":"inicio","quem":"bench","origem":"cli","ep":null,"msg":"Começou a gerar."}
+{"t":"2026-12-03T13:51:25.5513746-03:00","chave":"20261203-134903-02ec:ok","id":"20261203-134903-02ec","ev":"ok","quem":"bench","origem":"cli","ep":null,"msg":"Áudio pronto em 2min22s.","audioSeg":35.8,"seg":141.9}
+{"t":"2026-12-03T13:51:26.5622560-03:00","chave":"20261203-135126-570e:fila","id":"20261203-135126-570e","ev":"fila","quem":"bench","origem":"cli","msg":"Entrou na fila de voz."}
+{"t":"2026-12-03T13:51:27.0136431-03:00","chave":"20261203-135126-570e:inicio","id":"20261203-135126-570e","ev":"inicio","quem":"bench","origem":"cli","ep":null,"msg":"Começou a gerar."}
+{"t":"2026-12-03T13:55:11.9071998-03:00","chave":"20261203-135126-570e:ok","id":"20261203-135126-570e","ev":"ok","quem":"bench","origem":"cli","ep":null,"msg":"Áudio pronto em 3min45s.","audioSeg":64.1,"seg":224.9}
+{"t":"2026-12-03T13:55:13.0282410-03:00","chave":"20261203-135512-ed10:fila","id":"20261203-135512-ed10","ev":"fila","quem":"bench","origem":"cli","msg":"Entrou na fila de voz."}
+{"t":"2026-12-03T13:55:13.3771988-03:00","chave":"20261203-135512-ed10:inicio","id":"20261203-135512-ed10","ev":"inicio","quem":"bench","origem":"cli","ep":null,"msg":"Começou a gerar."}
+{"t":"2026-12-03T14:09:48.0268095-03:00","chave":"20261203-135512-ed10:ok","id":"20261203-135512-ed10","ev":"ok","quem":"bench","origem":"cli","ep":null,"msg":"Áudio pronto em 14min35s.","audioSeg":300,"seg":874.6}
