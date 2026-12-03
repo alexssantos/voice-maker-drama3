@@ -1,0 +1,21 @@
+[drama3] ✓ Memória ok para o Drama 3 · RAM livre 29,7 GB · memória virtual livre 33,5 GB · VRAM livre 7457 MiB
+[drama3] ▶ Drama 3: 80 trechos (5.288 caracteres) · previsão ~11min23s na RTX 5050 · uma linha de progresso por minuto.
+[drama3] ✓ Experts calculados na GPU: banco de experts na RAM (pinado), 12 slots por camada na VRAM, codec na CPU.
+[drama3] ✓ Windows garantiu 30 GB de memória virtual para o motor (RAM + arquivo de paginação).
+[drama3] ▶ Carregando o modelo [████████████████████] 100% · 1min01s de execução · motor 15,8 GB · RAM livre 1,2 GB · VRAM livre 1343 MiB
+[drama3] ▶ [█░░░░░░░░░░░░░░░░░░░]   5% · trecho 5 de 80 · 2min02s de execução · faltam ~11min57s · áudio 15s · motor 12,8 GB · RAM livre 5,1 GB · VRAM livre 786 MiB
+[drama3] ▶ [██░░░░░░░░░░░░░░░░░░]  12% · trecho 10 de 80 · 3min03s de execução · faltam ~12min02s · áudio 36s · motor 12,9 GB · RAM livre 4,5 GB · VRAM livre 805 MiB
+[drama3] ▶ [████░░░░░░░░░░░░░░░░]  18% · trecho 15 de 80 · 4min04s de execução · faltam ~12min12s · áudio 56s · motor 12,9 GB · RAM livre 4,1 GB · VRAM livre 817 MiB
+[drama3] ▶ [█████░░░░░░░░░░░░░░░]  24% · trecho 19 de 80 · 5min05s de execução · faltam ~11min58s · áudio 1min17s · motor 12,8 GB · RAM livre 3,8 GB · VRAM livre 834 MiB
+[drama3] ▶ [██████░░░░░░░░░░░░░░]  30% · trecho 24 de 80 · 6min08s de execução · faltam ~11min04s · áudio 1min40s · motor 12,9 GB · RAM livre 3,9 GB · VRAM livre 820 MiB
+[drama3] ▶ [███████░░░░░░░░░░░░░]  36% · trecho 29 de 80 · 7min07s de execução · faltam ~10min02s · áudio 1min57s · motor 12,9 GB · RAM livre 3,7 GB · VRAM livre 804 MiB
+[drama3] ▶ [████████░░░░░░░░░░░░]  42% · trecho 34 de 80 · 8min08s de execução · faltam ~9min30s · áudio 2min21s · motor 13,0 GB · RAM livre 3,6 GB · VRAM livre 436 MiB
+[drama3] ▶ [█████████░░░░░░░░░░░]  47% · trecho 38 de 80 · 9min10s de execução · faltam ~8min38s · áudio 2min43s · motor 13,0 GB · RAM livre 3,5 GB · VRAM livre 772 MiB
+[drama3] ▶ [██████████░░░░░░░░░░]  52% · trecho 43 de 80 · 10min11s de execução · faltam ~8min00s · áudio 3min09s · motor 12,9 GB · RAM livre 3,3 GB · VRAM livre 751 MiB
+[drama3] ▶ [████████████░░░░░░░░]  58% · trecho 47 de 80 · 11min11s de execução · faltam ~7min11s · áudio 3min32s · motor 13,0 GB · RAM livre 3,4 GB · VRAM livre 769 MiB
+[drama3] ▶ [█████████████░░░░░░░]  64% · trecho 51 de 80 · 12min12s de execução · faltam ~6min11s · áudio 3min49s · motor 12,8 GB · RAM livre 3,0 GB · VRAM livre 746 MiB
+[drama3] ▶ [██████████████░░░░░░]  71% · trecho 57 de 80 · 13min13s de execução · faltam ~4min57s · áudio 4min13s · motor 12,7 GB · RAM livre 3,0 GB · VRAM livre 748 MiB
+[drama3] ▶ [███████████████░░░░░]  75% · trecho 61 de 80 · 14min14s de execução · faltam ~4min14s · áudio 4min37s · motor 12,7 GB · RAM livre 2,9 GB · VRAM livre 727 MiB
+[drama3] ▶ [████████████████░░░░]  81% · trecho 66 de 80 · 15min15s de execução · faltam ~3min13s · áudio 4min58s · motor 12,7 GB · RAM livre 2,3 GB · VRAM livre 766 MiB
+[drama3] ✓ Áudio gerado: 66 trechos em 15min21s · áudio bruto 4min59s.
+[drama3] ✓ Velocidade 1.1× aplicada · total 15min23s.

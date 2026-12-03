@@ -1,0 +1,42 @@
+[
+    {
+        "nome":  "pinado-10s",
+        "rc":  0,
+        "parede_s":  132.8
+    },
+    {
+        "nome":  "pinado-30s",
+        "rc":  0,
+        "parede_s":  187.1
+    },
+    {
+        "nome":  "pinado-60s",
+        "rc":  0,
+        "parede_s":  268.6
+    },
+    {
+        "nome":  "pinado-300s",
+        "rc":  0,
+        "parede_s":  923.9
+    },
+    {
+        "nome":  "economia-10s",
+        "rc":  0,
+        "parede_s":  123.8
+    },
+    {
+        "nome":  "economia-30s",
+        "rc":  0,
+        "parede_s":  182.2
+    },
+    {
+        "nome":  "economia-60s",
+        "rc":  0,
+        "parede_s":  287.9
+    },
+    {
+        "nome":  "economia-300s",
+        "rc":  0,
+        "parede_s":  1120
+    }
+]

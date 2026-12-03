@@ -1,0 +1,17 @@
+[curious] Quantas dessas ligações você <emphasis>nunca</emphasis> tinha percebido?
+[intrigued] O final de Avatar foi ao ar em dois mil e oito, com quatro lutas ao mesmo tempo.
+[storytelling] Eu mostro cada luta com a cena anterior que a preparou.
+[serious] Já aviso, tem spoiler do final.
+[warm] Fica tranquilo! Em todas as cenas eu vou mostrar o episódio e a referência.
+[playful] Vamos lá.
+[long pause][dramatic] Um: a Ordem do Lótus Branco aparece.
+[storytelling] Na segunda parte do Cometa de Sozin, velhos mestres vestidos de branco encontram Zuko e os amigos.
+[matter of fact] Eles se apresentam como uma sociedade secreta, a Ordem do Lótus Branco.
+[calm] Depois contam de onde veio o chamado, e é dito:
+[long pause][matter of fact] Quem chamou a Ordem foi Iroh.
+[serious] É o plantio de tudo o que a Ordem faz depois.
+[sincere] Eu gosto dessa cena, porque ela acontece só numa conversa à noite.
+[warm] E agora vamos para a colheita, em Ba Sing Se.
+[long pause][dramatic] Dois: a Ordem chega a Ba Sing Se.
+[storytelling] Na terceira parte do Cometa de Sozin, a bandeira do Lótus Branco aparece na cidade.
+[calm] Quando a Ordem chega, a cena cita:

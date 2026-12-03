@@ -1,0 +1,11 @@
+[pedir] bilhete 20261203-134714-03d8 na fila (C:\Users\arkan\AppData\Local\Temp\claude\s\545943008314\scratchpad\r2\fila-pinado)
+[drama3] ✓ Memória ok para o Drama 3 · RAM livre 27,8 GB · memória virtual livre 32,9 GB · VRAM livre 7525 MiB
+[drama3] ▶ Drama 3: 3 trechos (246 caracteres) · previsão ~28s na RTX 5050 (sem contar a carga do modelo) · uma linha de progresso por minuto.
+[drama3] ✓ Memória ok para o Drama 3 · RAM livre 27,9 GB · memória virtual livre 33,0 GB · VRAM livre 7531 MiB
+[drama3] ✓ Windows garantiu 30 GB de memória virtual para o motor (RAM + arquivo de paginação).
+[drama3] ✓ Experts calculados na GPU: banco de experts na RAM (pinado), 12 slots por camada na VRAM, codec na CPU.
+[drama3] ✓ Modelo carregado em 31s (o próximo pedido da fila usa o mesmo modelo, sem recarregar).
+[drama3] ▶ [████████████░░░░░░░░]  61% · trecho 2 de 3 · 1min03s de execução · faltam ~13s · áudio 3s · motor 12,2 GB · RAM livre 4,9 GB · VRAM livre 942 MiB
+[drama3] ✓ Áudio gerado: 3 trechos em 1min44s · áudio bruto 12s.
+[drama3] ✓ Velocidade 1.1× aplicada · total 1min45s.
+[pedir] pronto: C:\Users\arkan\AppData\Local\Temp\claude\s\545943008314\scratchpad\r2\fila-pinado-10s.wav
