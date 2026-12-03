@@ -1,4 +1,4 @@
-[pedir] bilhete 20261203-142043-f8e4 na fila (C:\Users\arkan\AppData\Local\Temp\claude\s\545943008314\scratchpad\r2\fila-economia)
+[pedir] bilhete 20261203-142043-f8e4 na fila (<pasta-do-teste>\fila-economia)
 [drama3] ▶ Drama 3: 80 trechos (5.288 caracteres) · previsão ~10min43s na RTX 5050 (sem contar a carga do modelo) · uma linha de progresso por minuto.
 [drama3] ✓ Modelo já carregado: sem recarregar.
 [drama3] ▶ [░░░░░░░░░░░░░░░░░░░░]   2% · trecho 2 de 80 · 1min02s de execução · faltam ~15min51s · áudio 3s · motor 18,8 GB · RAM livre 7,8 GB · VRAM livre 917 MiB
@@ -21,4 +21,4 @@
 [drama3] ▶ [████████████████░░░░]  79% · trecho 64 de 80 · 18min08s de execução · faltam ~4min34s · áudio 4min52s · motor 19,1 GB · RAM livre 7,9 GB · VRAM livre 866 MiB
 [drama3] ✓ Áudio gerado: 66 trechos em 18min37s · áudio bruto 5min00s.
 [drama3] ✓ Velocidade 1.1× aplicada · total 18min37s.
-[pedir] pronto: C:\Users\arkan\AppData\Local\Temp\claude\s\545943008314\scratchpad\r2\fila-economia-300s.wav
+[pedir] pronto: <pasta-do-teste>\fila-economia-300s.wav

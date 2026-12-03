@@ -16,7 +16,7 @@ Os dois modos geram **o mesmo áudio, bit a bit**. O **pinado** é ~25% mais rá
 | Perfil | `calibrado-alex-drama3-a`: ref **`alex-santos-original-60-s`** (60 s), seed 7, temperatura 0,7, top_p 1,0, top_k 4097, tags ligadas, modo de trecho `endline` (400 caracteres, 1536 quadros) |
 | Modo **pinado** | padrão do `drama3-tts.ps1`: banco de experts pinado na RAM (preflight: RAM livre ≥ 19 GB; pré-aquece 30 GB de commit) |
 | Modo **economia** | `-Economia`: experts lidos do GGUF mapeado (preflight: RAM livre ≥ 8 GB; pré-aquece 14 GB de commit) |
-| Textos | as primeiras linhas do `script.txt` do EP20, em 4 tamanhos: [`textos/`](benchmark-2026-12-03/textos/) (3, 9, 17 e 80 linhas) |
+| Textos | as primeiras linhas do `script.txt` de um episódio (inédito, por isso o texto não está aqui), em 4 tamanhos: 3, 9, 17 e 80 linhas (36, 94, 173 e 787 palavras) |
 | Áudio gerado (bruto, 1,0×) | 12,4 s, 35,8 s, 64,1 s e 299,4 s (finais a 1,10×: 11,2, 32,6, 58,3 e 272,2 s) |
 | Execução | `drama3-tts.ps1` uma vez por amostra (a carga do modelo conta em cada uma). Variável `DRAMA3_ESTADO` apontando para o Estúdio, com a trava da GPU (`.gpu.lock`) pega pelo teste. Desktop normal aberto (Chrome, Claude etc.) |
 | Amostragem | a cada 1,5 s: RAM livre e disponível, commit e limite, VRAM e uso de GPU (`nvidia-smi`), working set, commit e CPU do motor, leitura de disco, páginas lidas, pagefile e cache de standby (`scripts/amostrador*.ps1`) |

@@ -1,4 +1,4 @@
-[pedir] bilhete 20261203-135126-570e na fila (C:\Users\arkan\AppData\Local\Temp\claude\s\545943008314\scratchpad\r2\fila-pinado)
+[pedir] bilhete 20261203-135126-570e na fila (<pasta-do-teste>\fila-pinado)
 [drama3] ▶ Drama 3: 17 trechos (1.152 caracteres) · previsão ~2min19s na RTX 5050 (sem contar a carga do modelo) · uma linha de progresso por minuto.
 [drama3] ✓ Modelo já carregado: sem recarregar.
 [drama3] ▶ [███░░░░░░░░░░░░░░░░░]  14% · trecho 2 de 17 · 1min04s de execução · faltam ~2min09s · áudio 3s · motor 10,3 GB · RAM livre 5,4 GB · VRAM livre 915 MiB
@@ -6,4 +6,4 @@
 [drama3] ▶ [███████████████░░░░░]  73% · trecho 13 de 17 · 3min03s de execução · faltam ~51s · áudio 49s · motor 10,3 GB · RAM livre 5,7 GB · VRAM livre 847 MiB
 [drama3] ✓ Áudio gerado: 16 trechos em 3min45s · áudio bruto 1min04s.
 [drama3] ✓ Velocidade 1.1× aplicada · total 3min45s.
-[pedir] pronto: C:\Users\arkan\AppData\Local\Temp\claude\s\545943008314\scratchpad\r2\fila-pinado-60s.wav
+[pedir] pronto: <pasta-do-teste>\fila-pinado-60s.wav
