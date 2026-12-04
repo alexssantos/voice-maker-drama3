@@ -161,6 +161,7 @@ function ResolverJob($t) {
     modotrecho = $(if ($h["modotrecho"] -in @("endline", "tag_aware", "word_budget")) { [string]$h["modotrecho"] } else { "endline" })
     tamanhotrecho = [int](Num $h "tamanhotrecho" 400); maxtokens = [int](Num $h "maxtokens" 1536)
     semmarcacoes = [bool]$h["semmarcacoes"]
+    semcacheref = [bool]$h["semcacheref"]
     idioma = $(if ($h["idioma"]) { ([string]$h["idioma"]).ToLowerInvariant() } else { "pt" })
     cpuexperts = [int](Num $h "cpuexperts" 0); contexto = [int](Num $h "contexto" 8192)
   }
@@ -425,6 +426,42 @@ function SubirServidor($t, $j) {
   return ""
 }
 
+# ---- cache da referência de voz ---------------------------------------------------------------------------------------------
+# Preparar a referência (60 s de áudio -> códigos acústicos VQ) custa ~40 s e o motor repetia isso em TODA requisição, mesmo com o modelo
+# carregado. Aqui a preparação roda uma vez (encode_reference_only), os códigos ficam em disco e as próximas requisições mandam os códigos
+# prontos (multi_reference_cond com vq_codes) em vez do áudio. Mesma seed e mesmos parâmetros => o áudio sai idêntico byte a byte
+# (conferido por MD5 contra o caminho com voice_ref + reference_text). A chave do arquivo inclui o áudio e o texto da referência, o modelo
+# e a versão do motor: trocou qualquer um, prepara de novo. Devolve o texto JSON de multi_reference_cond, ou "" para usar o caminho antigo.
+function RefCondicionada($t, $j, [string]$refWav, [string]$refTxt) {
+  try {
+    $md5 = [Security.Cryptography.MD5]::Create()
+    $chave = "{0}|{1}|{2}|{3}|{4}" -f (Get-FileHash $refWav -Algorithm MD5).Hash, $refTxt, (Get-Item $modelo).Length, (Get-Item $modelo).LastWriteTimeUtc.Ticks, (Split-Path $motorDir -Leaf)
+    $h = ($md5.ComputeHash($utf8.GetBytes($chave)) | ForEach-Object { $_.ToString("x2") }) -join ""
+    $pasta = if ($env:DRAMA3_CACHE_REF) { $env:DRAMA3_CACHE_REF } else { Join-Path $refDir ".vq" }
+    New-Item -ItemType Directory -Force $pasta | Out-Null
+    $arq = Join-Path $pasta ("{0}-{1}.json" -f $j.ref, $h.Substring(0, 12))
+    if (Test-Path $arq) { LogT $t "✓ Referência '$($j.ref)' já preparada (cache em disco): pulo ~40 s de preparação."; return [IO.File]::ReadAllText($arq, $utf8) }
+    LogT $t "▶ Preparando a referência de voz '$($j.ref)' uma vez (fica em cache para os próximos pedidos)."
+    $t0 = Get-Date
+    $corpo = [ordered]@{ model = "drama3"; include_artifacts = $true; request = [ordered]@{ text = "x"; voice_ref = $refWav; reference_text = $refTxt; seed = $j.seed; options = [ordered]@{ encode_reference_only = "true" } } }
+    $bytes = $utf8.GetBytes(($corpo | ConvertTo-Json -Depth 6 -Compress))
+    Bater "gerando" $t
+    $resp = Invoke-WebRequest -Uri "http://127.0.0.1:$($script:porta)/v1/tasks/run" -Method Post -Body $bytes -ContentType "application/json; charset=utf-8" -UseBasicParsing -TimeoutSec 1800
+    $art = ($resp.Content | ConvertFrom-Json).artifacts | Where-Object { $_.meta.schema -eq "drama3_reference_v1" } | Select-Object -First 1
+    Bater "gerando" $t
+    if (-not $art -or -not $art.payload) { throw "o motor não devolveu o artefato drama3_reference_v1" }
+    $payload = $utf8.GetString([Convert]::FromBase64String([string]$art.payload))   # {"text":..., "vq_codes":[[...]]}
+    if ($payload -notmatch '"vq_codes"') { throw "o artefato não traz vq_codes" }
+    $cond = "[" + $payload + "]"
+    [IO.File]::WriteAllText($arq + ".tmp", $cond, $utf8); Move-Item ($arq + ".tmp") $arq -Force
+    LogT $t ("✓ Referência preparada em {0} e guardada em {1}." -f (Tempo ((Get-Date) - $t0).TotalSeconds), $arq)
+    return $cond
+  } catch {
+    LogT $t "⚠ Cache da referência indisponível ($($_.Exception.Message)); sigo com a referência em áudio, como antes."
+    return ""
+  }
+}
+
 # ---- uma requisição ao servidor --------------------------------------------------------------------------------------------
 # Devolve @{ ok; motivo; cancelado; vram; host; frames; trechos }.
 function GerarRequisicao($t, $j, [string]$texto, [double[]]$pesos, [string]$bruta) {
@@ -432,11 +469,14 @@ function GerarRequisicao($t, $j, [string]$texto, [double[]]$pesos, [string]$brut
   $refWav = Join-Path $refDir "$($j.ref).wav"; $refTxtArq = Join-Path $refDir "$($j.ref).txt"
   if (-not (Test-Path $refWav) -or -not (Test-Path $refTxtArq)) { $r.motivo = "a voz de referência '$($j.ref)' não existe em $refDir (precisa de .wav e .txt)."; return $r }
   $refTxt = (Get-Content $refTxtArq -Raw -Encoding UTF8).Trim()
-  $op = [ordered]@{ reference_text = $refTxt; text_chunk_mode = $j.modotrecho; text_chunk_size = "$($j.tamanhotrecho)"; max_tokens = "$($j.maxtokens)"; skip_empty_chunks = "true" }
+  $cond = if ($j.semcacheref) { "" } else { RefCondicionada $t $j $refWav $refTxt }
+  $op = [ordered]@{ text_chunk_mode = $j.modotrecho; text_chunk_size = "$($j.tamanhotrecho)"; max_tokens = "$($j.maxtokens)"; skip_empty_chunks = "true" }
+  if ($cond) { $op["multi_reference_cond"] = $cond } else { $op["reference_text"] = $refTxt }
   if ($j.temperatura -ge 0) { $op["temperature"] = $j.temperatura.ToString($ci) }
   if ($j.topp -gt 0) { $op["top_p"] = $j.topp.ToString($ci) }
   if ($j.topk -gt 0) { $op["top_k"] = "$($j.topk)" }
-  $corpo = [ordered]@{ model = "drama3"; input = $texto; voice_ref = $refWav; seed = $j.seed; response_format = "wav"; options = $op }
+  $corpo = [ordered]@{ model = "drama3"; input = $texto; seed = $j.seed; response_format = "wav"; options = $op }
+  if (-not $cond) { $corpo["voice_ref"] = $refWav }
   $bytes = $utf8.GetBytes(($corpo | ConvertTo-Json -Depth 5 -Compress))
   $req = [Net.HttpWebRequest]::Create("http://127.0.0.1:$($script:porta)/v1/audio/speech")
   $req.Method = "POST"; $req.ContentType = "application/json; charset=utf-8"; $req.Timeout = 6 * 3600 * 1000; $req.ReadWriteTimeout = 6 * 3600 * 1000
