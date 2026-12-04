@@ -24,6 +24,8 @@ param(
   [int]$Contexto = 8192,
   [int]$CpuExperts = 0,
   [switch]$SemMarcacoes,
+  # Manda a referência em áudio a cada pedido (caminho antigo) em vez dos códigos VQ guardados em cache. O áudio sai idêntico; só gasta ~40 s a mais por pedido.
+  [switch]$SemCacheRef,
   # Pasta da fila (padrão: DRAMA3_FILA ou .estado\voz-fila neste módulo).
   [string]$Fila = "",
   # Quem aparece nos eventos e no log.
@@ -56,6 +58,7 @@ if ($Temperatura -ge 0) { $a += @("-Temperatura", $Temperatura.ToString($ci)) }
 if ($TopP -ge 0) { $a += @("-TopP", $TopP.ToString($ci)) }
 if ($TopK -ge 0) { $a += @("-TopK", "$TopK") }
 if ($SemMarcacoes) { $a += "-SemMarcacoes" }
+if ($SemCacheRef) { $a += "-SemCacheRef" }
 
 $id = "{0}-{1}" -f (Get-Date).ToString("yyyyMMdd-HHmmss"), ([guid]::NewGuid().ToString("N").Substring(0, 4))
 $bilhete = [ordered]@{ id = $id; quem = $Quem; origem = "cli"; ep = $null; pid = $DonoPid; criado = (Get-Date).ToString("o"); saida = $saida; args = $a }

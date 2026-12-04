@@ -139,6 +139,12 @@ O anfitrião (`drama3-fila.ps1`) é um processo único (trava `host.lock`):
    bilhete que chega com o modelo já carregado entra na mesma sessão; o motor só recarrega se o próximo pedir outra config de motor (`-CpuExperts`, `-Contexto`);
 3. com a fila vazia por `-GracaSeg` (10 s), para o servidor, solta a GPU e a janela de RAM e sai.
 
+**Cache da referência (3/dez/2026).** Preparar a referência (60 s de áudio viram códigos acústicos VQ) custa ~40 s e o motor repetia isso em toda requisição, mesmo com o modelo carregado.
+O anfitrião agora prepara a referência **uma vez** (`encode_reference_only` da API de tarefas), guarda os códigos em `<referencias>\.vq\<voz>-<hash>.json` (`DRAMA3_CACHE_REF` muda a pasta) e as
+próximas requisições mandam os códigos prontos (`multi_reference_cond` com `vq_codes`) em vez do áudio. O áudio sai **idêntico byte a byte** (MD5 igual ao caminho antigo, conferido em 5 pedidos,
+com tags, várias linhas e seeds diferentes) e cada pedido gasta ~40 s a menos (62 s → 22 s para 2 frases). A chave inclui o áudio e o texto da referência, o modelo e a versão do motor: trocou
+qualquer um, prepara de novo. Falhou o cache, segue com o áudio como antes. `-SemCacheRef` (em `pedir.ps1`) força o caminho antigo.
+
 `pedir.ps1` devolve `0` pronto, `1` erro, `2` cancelado, `4` anfitrião não subiu, `5` passou de `-EsperaMaxMin`. Ctrl+C cancela o bilhete. Pedido com falta de memória,
 referência ausente ou cancelamento no meio da geração termina **com a causa** e deixa a fila andar. O formato dos arquivos (bilhete, estado, eventos, batida do
 anfitrião) está em [`docs/protocolo-fila.md`](docs/protocolo-fila.md): qualquer programa que grave um bilhete é cliente, é assim que o Estúdio usa.
