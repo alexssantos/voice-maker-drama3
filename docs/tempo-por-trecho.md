@@ -53,10 +53,29 @@ A previsão do log (`2,5 s + 0,085 s por caractere`) ficou entre 32% e 50% do te
 
 | Opção | Efeito estimado no EP84 (30 min) | Muda o áudio? |
 |---|---|---|
-| Juntar linhas curtas em trechos de até 400 caracteres (por exemplo `-ModoTrecho tag_aware -TamanhoTrecho 400`, ou agrupar no `gera-v1.mjs`) | 113 trechos viram ~30: ~16 min | **Sim** (cada trecho é uma tomada; a prosódia das frases curtas muda) |
+| Juntar linhas curtas em trechos de até 350 caracteres (testado, ver abaixo) | 113 trechos viram 26: **19 min 48 s** medidos (-35%) | **Sim** (cada trecho é uma tomada; a prosódia das frases curtas muda) |
 | Referência de 30 s no lugar de 60 s | o prefill cai (menos linhas de prompt): talvez -15% | **Sim** (a voz muda) |
 | Modo pinado | -3 s por trecho: ~-19% | Não (MD5 igual), mas zera a RAM livre e pede 19 GB livres |
 | `disk_expert_read_threads` maior que 1 (opção do motor, hoje no padrão 1) | desconhecido; só pode atacar parte dos 7,4 s do prefill | Não esperado (só leitura), **não testado** |
 | `pausas.py` na CPU enquanto o motor roda | tira os 28 min de espera da publicação do EP84 | Não |
 
 Nenhuma dessas opções foi aplicada. As que mudam o áudio dependem do ouvido do Alex (ver `calibracao.md`).
+
+## Teste do agrupamento (EP84, 29/dez/2026, medido)
+
+O mesmo texto do EP84, mesma config (ref-full, seed 7, temperatura 1, top_p 0,9, 1,1x, `endline`), mas com as 118 linhas juntas em 26 trechos de até 350 caracteres (uma marca `[long pause]` sempre abre trecho novo). Modo economia, RAM livre de 2 a 3 GB durante a geração, como nas vozes normais.
+
+| | A: uma tomada por linha (em uso) | B: linhas agrupadas |
+|---|---|---|
+| Trechos do motor | 113 | 26 |
+| Tempo do motor | 30 min 26 s | **19 min 48 s** (-35%) |
+| Prefill (backbone + tower) | ~1.000 s | 398 s |
+| Geração por quadro (backbone) | 88 ms | 103 ms (o prompt e o trecho são mais longos) |
+| Quadros gerados | 6.007 | 6.391 (+6%) |
+| Duração a 1,1x, sem as pausas do pausas.py | 253,6 s | 269,8 s (+16 s) |
+| Silêncios de 0,25 s ou mais | 130, total 45,3 s | 141, total 50,2 s (nenhum de 0,6 s ou mais; A tinha 3) |
+| Whisper large-v3-turbo contra o script | 43 linhas com palavra diferente | 39 (só grafia e numerais; nenhuma palavra errada a mais) |
+
+O ganho real (-35%) ficou abaixo da previsão de -50%: o prefill cai de ~1.000 s para ~400 s, mas a geração sobe (trechos mais longos custam mais por quadro e saem 6% mais lentos). O prefill por trecho continua ~9 s; sobram 3 trechos de 1 s de áudio (as marcas de pausa) que pagam esses 9 s. A fala sai ~5% mais devagar e com mais silêncio entre as frases, e a conferência do Whisper não piorou. Se vale a troca é pelo ouvido: os dois áudios ficam em `conteudo/_lab/voz/ab-agrupamento-ep84/` (`A-por-linha.wav`, `B-agrupado.wav`).
+
+O cache da referência funcionou nesse teste ("Referência ref-full já preparada (cache em disco)") com o host aberto pelo mesmo caminho do Estúdio, o que confirma a correção do `Get-FileHash`.
