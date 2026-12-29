@@ -118,6 +118,7 @@ com a velocidade aplicada. Códigos de saída: `0` ok, `3` sem memória livre an
 | `-Velocidade` | `1.10` | aplicada depois, com `ffmpeg atempo` (mantém o tom) |
 | `-Temperatura`, `-TopP`, `-TopK` | motor (1,0 / 0,9 / 4097) | amostragem; 0,6–0,8 e top_p 1,0 deram os melhores resultados (ver `docs/calibracao.md`) |
 | `-ModoTrecho`, `-TamanhoTrecho`, `-MaxTokens` | `endline`, 400, 1536 | divisão do texto e limite de quadros por trecho (~21,5 quadros/s) |
+| `-AgruparLinhas` | 0 (desligado) | junta linhas curtas em trechos de até N caracteres (uma tomada por grupo; uma marca de pausa sempre abre grupo novo). Cada trecho refaz o prefill da referência (~9 s no economia), então 350 cortou a voz do EP84 de 30 para 20 min. **O áudio muda** (ver `docs/tempo-por-trecho.md`) |
 | `-Contexto` | `8192` | janela do modelo |
 | `-SemMarcacoes` | desligado | tira `[direções]` e `<emphasis>` antes de narrar |
 | `-Idioma` | `pt` | só decide se o dicionário de pronúncia vale (só em `pt`); o modelo detecta o idioma sozinho |

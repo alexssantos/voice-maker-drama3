@@ -21,6 +21,8 @@ param(
   [string]$ModoTrecho = "endline",
   [int]$TamanhoTrecho = 400,
   [int]$MaxTokens = 1536,
+  # Agrupa linhas curtas em trechos de até N caracteres (0 = uma tomada por linha). Mais rápido (EP84: 30 para 20 min); o áudio muda.
+  [int]$AgruparLinhas = 0,
   [int]$Contexto = 8192,
   [int]$CpuExperts = 0,
   [switch]$SemMarcacoes,
@@ -57,6 +59,7 @@ $a = @("-Texto", $texto, "-Saida", $saida, "-Ref", $Ref, "-Seed", "$Seed", "-Vel
 if ($Temperatura -ge 0) { $a += @("-Temperatura", $Temperatura.ToString($ci)) }
 if ($TopP -ge 0) { $a += @("-TopP", $TopP.ToString($ci)) }
 if ($TopK -ge 0) { $a += @("-TopK", "$TopK") }
+if ($AgruparLinhas -gt 0) { $a += @("-AgruparLinhas", "$AgruparLinhas") }
 if ($SemMarcacoes) { $a += "-SemMarcacoes" }
 if ($SemCacheRef) { $a += "-SemCacheRef" }
 
