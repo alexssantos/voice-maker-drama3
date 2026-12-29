@@ -34,7 +34,7 @@ quem pede escreve `<id>.json` e `<id>.cancelar`; o anfitrião escreve o resto. T
 
 - `pid`: processo dono. Se ele morrer, o anfitrião marca o bilhete `cancelado` ("quem pediu parou").
 - `args`: os mesmos argumentos do `drama3-tts.ps1` (`-Texto` e `-Saida` obrigatórios). O anfitrião entende `-Texto -Saida -Ref -Seed -Velocidade -Temperatura -TopP -TopK
-  -ModoTrecho -TamanhoTrecho -MaxTokens -SemMarcacoes -Idioma -CpuExperts -Contexto`; o resto da config do motor é a do anfitrião (`drama3-fila.ps1`).
+  -ModoTrecho -TamanhoTrecho -MaxTokens -AgruparLinhas -SemMarcacoes -Idioma -CpuExperts -Contexto`; o resto da config do motor é a do anfitrião (`drama3-fila.ps1`).
   Números com ponto decimal.
 - A fila atende por `criado` crescente.
 

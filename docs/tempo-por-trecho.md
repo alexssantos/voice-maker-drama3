@@ -63,6 +63,8 @@ Nenhuma dessas opções foi aplicada. As que mudam o áudio dependem do ouvido d
 
 ## Teste do agrupamento (EP84, 29/dez/2026, medido)
 
+Virou a opção `-AgruparLinhas <caracteres>` (desligada por padrão; `350` reproduz o texto deste teste). O Alex ouviu a B e aprovou para o Dino Sombra em 29/dez.
+
 O mesmo texto do EP84, mesma config (ref-full, seed 7, temperatura 1, top_p 0,9, 1,1x, `endline`), mas com as 118 linhas juntas em 26 trechos de até 350 caracteres (uma marca `[long pause]` sempre abre trecho novo). Modo economia, RAM livre de 2 a 3 GB durante a geração, como nas vozes normais.
 
 | | A: uma tomada por linha (em uso) | B: linhas agrupadas |

@@ -70,6 +70,8 @@ param(
   [string]$ModoTrecho = "endline",
   [int]$TamanhoTrecho = 400,
   [int]$MaxTokens = 1536,
+  # Agrupa linhas curtas em trechos de até N caracteres (0 = uma tomada por linha, como sempre). Corta o tempo: cada trecho refaz o prefill da referência. O áudio muda.
+  [int]$AgruparLinhas = 0,
   # Tira as marcações ([direção], <emphasis>…) antes de narrar.
   [switch]$SemMarcacoes,
   # Idioma do texto (clone de idioma, dez/2026). O Drama 3 detecta sozinho; aqui só decide se vale pronuncias.json (grafias fonéticas em português).
@@ -94,6 +96,22 @@ $refDir = if ($env:DRAMA3_REFERENCIAS) { $env:DRAMA3_REFERENCIAS } else { Join-P
 $estadoDir = if ($env:DRAMA3_ESTADO) { $env:DRAMA3_ESTADO } else { Join-Path $PSScriptRoot ".estado" }
 $refWav = Join-Path $refDir "$Ref.wav"
 $refTxt = (Get-Content (Join-Path $refDir "$Ref.txt") -Raw -Encoding UTF8).Trim()
+# Agrupa linhas curtas em trechos de até $max caracteres (uma tomada do motor por grupo). Cada trecho refaz o prefill da referência (~9 s no modo
+# economia), então 118 linhas de ~54 caracteres viram 26 trechos e a voz cai de 30 para 20 min (medido no EP84, docs/tempo-por-trecho.md). Uma linha com
+# marca de pausa ([long pause], [pause], [pausa]) sempre abre grupo novo, para a pausa continuar caindo no começo de uma tomada. $max <= 0 não mexe no texto.
+# O áudio muda: cada grupo é uma tomada só. Chamar depois da pronúncia e antes de tirar as marcações.
+function AgruparLinhasTexto([string]$text, [int]$max) {
+  if ($max -le 0) { return $text }
+  $grupos = New-Object System.Collections.Generic.List[string]
+  $atual = ""
+  foreach ($l in @($text -split "`r?`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ })) {
+    $pausa = $l -match '\[[^\]]*\b(long pause|pause|pausa)\b[^\]]*\]'
+    if ($atual -and ($pausa -or ($atual.Length + 1 + $l.Length) -gt $max)) { $grupos.Add($atual); $atual = "" }
+    $atual = if ($atual) { "$atual $l" } else { $l }
+  }
+  if ($atual) { $grupos.Add($atual) }
+  return ($grupos -join "`n")
+}
 $text = (Get-Content $Texto -Raw -Encoding UTF8).Trim()
 # Pronúncia (pedido do Alex, 29/nov/2026): a voz lê a grafia fonética de pronuncias.json ("Aang" -> "Êing"); o script.txt, a legenda e o words.json seguem com a grafia normal.
 $pronArq = if ($env:DRAMA3_PRONUNCIAS) { $env:DRAMA3_PRONUNCIAS } else { Join-Path $PSScriptRoot "pronuncias.json" }
@@ -104,6 +122,7 @@ if ((Test-Path $pronArq) -and $Idioma -eq "pt") {
     $text = [regex]::Replace($text, '(?<!\w)' + [regex]::Escape($pp.Name) + '(?!\w)', { param($m) if ($m.Value.Substring(0, 1) -cmatch '\p{Lu}') { $fala.Substring(0, 1).ToUpper() + $fala.Substring(1) } else { $fala } }, 'IgnoreCase')
   }
 }
+$text = AgruparLinhasTexto $text $AgruparLinhas
 if ($SemMarcacoes) { $text = (($text -replace '\[[^\]]*\]', ' ') -replace '<[^>]+>', '' -replace ' {2,}', ' ').Trim() }
 if ($ModoTrecho -notin @("endline", "tag_aware", "word_budget")) { $ModoTrecho = "endline" }
 $bruta = [IO.Path]::ChangeExtension($Saida, $null).TrimEnd('.') + "-bruta.wav"
