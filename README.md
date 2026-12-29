@@ -19,6 +19,7 @@ Saiu do repositório do Estúdio (`claude-motion-videos`) para poder ser usado, 
 | `docs/protocolo-fila.md` | Formato dos arquivos da fila (para quem escreve um cliente em outra linguagem). |
 | `docs/calibracao.md` | O que se mediu sobre referência, temperatura, seed e tags (critério de "mesma voz"). |
 | `docs/benchmark-pinado-x-economia.md` | Benchmark de 3/dez/2026: modo pinado × economia com a ref de 60 s (tempos, RAM, VRAM, memória virtual, fila e cache de experts). Dados e gráficos em `docs/benchmark-2026-12-03/`. |
+| `docs/tempo-por-trecho.md` | Medido em 29/dez/2026 nas vozes do EP84 e EP85: o prefill da referência se repete em quase todo trecho (~9 s, ~60% do tempo), então a voz custa ~9,5 s por trecho (linha) mais 0,085 s por caractere; por que a previsão estava pela metade e o que dá para mudar. |
 | `referencias/` | Onde ficam as vozes de referência (`.wav` + `.txt`; os `.wav` não entram no git). |
 | `THIRD_PARTY.md` | Licenças do motor, do modelo e da voz. |
 

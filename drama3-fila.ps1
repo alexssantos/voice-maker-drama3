@@ -435,7 +435,10 @@ function SubirServidor($t, $j) {
 function RefCondicionada($t, $j, [string]$refWav, [string]$refTxt) {
   try {
     $md5 = [Security.Cryptography.MD5]::Create()
-    $chave = "{0}|{1}|{2}|{3}|{4}" -f (Get-FileHash $refWav -Algorithm MD5).Hash, $refTxt, (Get-Item $modelo).Length, (Get-Item $modelo).LastWriteTimeUtc.Ticks, (Split-Path $motorDir -Leaf)
+    # MD5 do áudio da referência pelo .NET e não pelo Get-FileHash: o powershell.exe que o Estúdio abre herda o PSModulePath do PowerShell 7 e
+    # perde o Get-FileHash ("não é reconhecido"), o que desligava este cache em silêncio e repetia ~1 min de preparo em todo pedido (EP23 a EP85).
+    $hashWav = [BitConverter]::ToString($md5.ComputeHash([IO.File]::ReadAllBytes($refWav))).Replace("-", "")
+    $chave = "{0}|{1}|{2}|{3}|{4}" -f $hashWav, $refTxt, (Get-Item $modelo).Length, (Get-Item $modelo).LastWriteTimeUtc.Ticks, (Split-Path $motorDir -Leaf)
     $h = ($md5.ComputeHash($utf8.GetBytes($chave)) | ForEach-Object { $_.ToString("x2") }) -join ""
     $pasta = if ($env:DRAMA3_CACHE_REF) { $env:DRAMA3_CACHE_REF } else { Join-Path $refDir ".vq" }
     New-Item -ItemType Directory -Force $pasta | Out-Null
@@ -545,10 +548,17 @@ function GerarRequisicao($t, $j, [string]$texto, [double[]]$pesos, [string]$brut
 }
 
 # ---- um bilhete, do começo ao fim --------------------------------------------------------------------------------------------
+# Peso (s) de cada trecho = parte fixa + geração. Medido em 29/dez/2026 no motor-progresso.log do EP84 e do EP85 (ref de 60 s, ~110 trechos):
+# a geração custa ~0,085 s por caractere (~88 ms por quadro, 0,94 quadro por caractere), mas quase TODO trecho refaz o prefill da referência mais as
+# 2 tomadas anteriores (~2,7 mil linhas de prompt): o motor só reaproveitou o prefill nos trechos 2 e 3; depois a janela de histórico desliza e o
+# prefixo não casa mais. Esse prefill levou ~8,7 s por trecho no modo economia (~60% do tempo da voz); com o resto da parte fixa dá ~9,5 s no
+# economia e ~6,5 s no pinado (estimado das vozes EP18 a EP22). Por isso o tempo cresce com o NÚMERO de trechos (linhas), não só com os caracteres.
+# A fórmula antiga (2,5 s fixos) dava menos da metade do tempo real em 19 de 19 vozes do modo economia (docs/tempo-por-trecho.md).
 function PesosDoTexto([string]$text) {
+  $fixo = if ($script:pin) { 6.5 } else { 9.5 }
   [double[]]@($text -split "`r?`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ } | ForEach-Object {
     $len = $_.Length; $k = [math]::Max(1, [int][math]::Ceiling($len / 400))
-    for ($i = 0; $i -lt $k; $i++) { 2.5 + 0.085 * $len / $k }
+    for ($i = 0; $i -lt $k; $i++) { $fixo + 0.085 * $len / $k }
   })
 }
 function TextoDoJob($j) {
@@ -581,7 +591,7 @@ function AtenderBilhete($t) {
     $text = TextoDoJob $j
     $pesos = PesosDoTexto $text
     $caracteres = ($text -replace "\s+", " ").Length
-    $estimativa = ($pesos | Measure-Object -Sum).Sum
+    $estimativa = ($pesos | Measure-Object -Sum).Sum + 60   # + preparo da referência e 1º trecho (o 1º faz o prefill sem reaproveitar nada)
     $bruta = [IO.Path]::ChangeExtension($j.saida, $null).TrimEnd('.') + "-bruta.wav"
     Remove-Item $bruta -Force -ErrorAction SilentlyContinue
     LogT $t ("▶ Drama 3: {0} trechos ({1:N0} caracteres) · previsão ~{2} na RTX 5050 (sem contar a carga do modelo) · uma linha de progresso por minuto." -f $pesos.Count, $caracteres, (Tempo $estimativa))

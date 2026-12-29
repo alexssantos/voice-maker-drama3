@@ -230,11 +230,13 @@ function EsperarMemoria {
 
 # ---- trechos e estimativa ------------------------------------------------------------------------------------------------
 # O motor quebra o texto por linha (text_chunk_mode=endline, até 400 caracteres por trecho; a 0.9.6 junta linhas curtas, então
-# pode haver menos trechos que linhas e a barra de progresso termina antes do fim). Na config rápida cada linha custa ~2,5 s fixos
-# mais ~0,085 s por caractere: EP16 (77 linhas, 5.157 caracteres) levou 10,4 min de geração (era 25,5 min na 0.9.4).
+# pode haver menos trechos que linhas e a barra de progresso termina antes do fim). Cada trecho custa ~0,085 s por caractere de geração mais
+# uma parte fixa, quase toda o prefill da referência e das 2 tomadas anteriores, que se repete em quase todo trecho: ~9,5 s no modo economia e
+# ~6,5 s no pinado (medido em 29/dez/2026 com a ref de 60 s; ver docs/tempo-por-trecho.md). A fórmula antiga usava 2,5 s e dava menos da metade.
+$fixo = if ($script:pin) { 6.5 } else { 9.5 }
 $pesos = [double[]]@($text -split "`r?`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ } | ForEach-Object {
   $len = $_.Length; $k = [math]::Max(1, [int][math]::Ceiling($len / 400))
-  for ($i = 0; $i -lt $k; $i++) { 2.5 + 0.085 * $len / $k }
+  for ($i = 0; $i -lt $k; $i++) { $fixo + 0.085 * $len / $k }
 })
 $caracteres = ($text -replace "\s+", " ").Length
 $estimativa = ($pesos | Measure-Object -Sum).Sum + 40   # + carregamento do modelo
